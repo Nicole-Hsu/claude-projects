@@ -1009,7 +1009,7 @@ function populateInitialData() {
   // ─ Form Links ─────────────────────────────────────────────────
   const FS = getSheet(SHEET_NAMES.FORMS);
   const FURLS = {
-    '教案表單':         {u:'https://docs.google.com/spreadsheets/d/1yT1uHKztGr5zulHwpop_BBIJ8262F44ppeysmWe90Mw/edit?gid=1371491711',s:'https://docs.google.com/spreadsheets/d/1NCP7Bh0k09GN5R_O8WP2ihFmifnEec7U2OE4pjqjiG0/edit?gid=1198537942'},
+    '教材及教案表單':   {u:'https://docs.google.com/spreadsheets/d/1yT1uHKztGr5zulHwpop_BBIJ8262F44ppeysmWe90Mw/edit?gid=1371491711',s:'https://docs.google.com/spreadsheets/d/1NCP7Bh0k09GN5R_O8WP2ihFmifnEec7U2OE4pjqjiG0/edit?gid=1198537942'},
     'OSCE表單':         {u:'https://docs.google.com/spreadsheets/d/1zcPB2GKBj6ccW6PlSnz7WSuw5HCyqnmHvmW1kixAO14/edit?gid=1875692736',s:'https://docs.google.com/spreadsheets/d/1NCP7Bh0k09GN5R_O8WP2ihFmifnEec7U2OE4pjqjiG0/edit?gid=2054390350'},
     '證照表單':         {u:'https://docs.google.com/spreadsheets/d/1KxSpZxW4EukBENBb9tc1Unf4OfJ1uZcF9pmM826JrxY/edit?gid=858324363',s:'https://docs.google.com/spreadsheets/d/1NCP7Bh0k09GN5R_O8WP2ihFmifnEec7U2OE4pjqjiG0/edit?gid=1539188126'},
     '參訪表單':         {u:'https://docs.google.com/spreadsheets/d/1Uxb94MgWaRRZ0adbGMlpW6bw_8c7VM_648OS0WLhV9k/edit?gid=858324363',s:'https://docs.google.com/spreadsheets/d/1NCP7Bh0k09GN5R_O8WP2ihFmifnEec7U2OE4pjqjiG0/edit?gid=629883937'},
@@ -1026,19 +1026,19 @@ function populateInitialData() {
     '場地/設備使用':    {u:'https://docs.google.com/spreadsheets/d/12WmSlIbPZejpsSf-Bd7UlEpNkcjLEhmh/edit?gid=1785540301',s:''},
   };
   const FLD=[
-    {wi:'1_1',fs:['教案表單']},{wi:'1_3',fs:['教案表單']},{wi:'1_4',fs:['OSCE表單']},
+    {wi:'1_1',fs:['教材及教案表單']},{wi:'1_3',fs:['教材及教案表單']},{wi:'1_4',fs:['OSCE表單']},
     {wi:'1_5',fs:['證照表單']},{wi:'1_6',fs:['參訪表單']},{wi:'1_7',fs:['共授_共備表單']},
-    {wi:'1_8',fs:['情境課程表單','數位教材表單','教案表單']},{wi:'1_9',fs:['教案表單']},
+    {wi:'1_8',fs:['情境課程表單','數位教材表單','教材及教案表單']},{wi:'1_9',fs:['教材及教案表單']},
     {wi:'1_10',fs:['參訪表單']},{wi:'1_11',fs:['學術活動表單']},
     {wi:'2_1',fs:['培訓表單','證照表單']},{wi:'2_2',fs:['培訓表單']},
     {wi:'2_3',fs:['回饋成果']},{wi:'2_4',fs:['參訪表單']},
     {wi:'3_1',fs:['培訓表單','計劃項目表單']},{wi:'3_2',fs:['培訓表單','計劃項目表單']},
     {wi:'3_3',fs:['培訓表單','計劃項目表單']},{wi:'3_4',fs:['學術活動表單']},
-    {wi:'3_5',fs:['學術活動表單']},{wi:'3_6',fs:['教案表單','學術活動表單']},
+    {wi:'3_5',fs:['學術活動表單']},{wi:'3_6',fs:['教材及教案表單','學術活動表單']},
     {wi:'4_1',fs:['國際合作_國際交流']},{wi:'4_2',fs:['國際合作_國際交流','參訪表單','文章發表']},
     {wi:'4_3',fs:['文章發表','研討會投稿發表']},{wi:'4_5',fs:['國際合作_國際交流']},
     {wi:'4_6',fs:['參訪表單']},{wi:'5_1',fs:['場地/設備使用']},{wi:'5_2',fs:['場地/設備使用']},
-    {wi:'5_3',fs:['情境課程表單','數位教材表單','教案表單']},{wi:'5_4',fs:['情境課程表單']},
+    {wi:'5_3',fs:['情境課程表單','數位教材表單','教材及教案表單']},{wi:'5_4',fs:['情境課程表單']},
     {wi:'6_6',fs:['共授_共備表單','學術活動表單']},{wi:'6_7',fs:['學術活動表單']},
   ];
   let fi=0;
