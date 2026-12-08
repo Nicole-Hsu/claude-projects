@@ -10,7 +10,8 @@
 ## 專案簡介
 - 健康暨高齡照顧研發中心 KPI 填報系統。
 - 前端 `index.html` + 後端 Google Apps Script（`Code.gs`）+ Google Sheets。
-- 線上：`nicole-hsu.github.io/claude-projects/KPI/`；頁面密碼 `3500`。
+- ⚠️ **正確入口（GAS URL）**：`https://script.google.com/a/macros/mail.cgust.edu.tw/s/AKfycbzqeyMKZQSsQbFKfGPnfpHcpPoTkaEOljR7yOQ9WmLICrd05l10P6BpMtL_kr8QgSa4/exec`；頁面密碼 `3500`。
+- ❌ GitHub Pages（`nicole-hsu.github.io/claude-projects/KPI/`）**無法使用**：頁面靠 `google.script.run` 與後端溝通，只有在 GAS 環境才有效，直接開 GitHub Pages 會噴 `google is not defined`。
 - 隸屬 GitHub repo：claude-projects（本資料夾為其子目錄 `KPI/`）。
 
 ## 規矩
