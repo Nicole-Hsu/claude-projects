@@ -32,7 +32,38 @@ const DEFAULT_GROUPS = [
 const EXPORT_FOLDER_ID = '17pL-hrb_WL3kpOZMq7a_i4I2oWxaRDPZ';
 
 // ─── Entry Point ─────────────────────────────────────────────
-function doGet() {
+function doGet(e) {
+  // API 模式（GitHub Pages fetch GET 呼叫）
+  if (e && e.parameter && e.parameter.fn) {
+    var output = ContentService.createTextOutput();
+    output.setMimeType(ContentService.MimeType.JSON);
+    try {
+      var fn   = e.parameter.fn;
+      var args = JSON.parse(e.parameter.args || '[]');
+      var ALLOWED = {
+        getAllWorkItems:1, getGroups:1, getGroupItemsFull:1, getAllForms:1,
+        getWorkItemFull:1, getDashboard:1,
+        saveWorkItem:1, deleteWorkItem:1,
+        saveKPI:1, deleteKPI:1, moveKPI:1,
+        saveKPIAchievement:1, deleteKPIAchievement:1,
+        saveUnit:1, deleteUnit:1,
+        saveTeacher:1, deleteTeacher:1,
+        saveCoOrg:1, deleteCoOrg:1,
+        savePlanned:1, deletePlanned:1,
+        saveForm:1, deleteForm:1,
+        saveToPool2:1, deleteFromPool2:1, moveToPool1:1,
+        saveToPoolNext:1, updatePoolNext:1, deleteFromPoolNext:1, moveNextToPool2:1,
+        saveGroup:1, generateMonthlyReport:1
+      };
+      if (!ALLOWED[fn]) throw new Error('Not allowed: ' + fn);
+      var result = eval(fn).apply(null, args);
+      output.setContent(JSON.stringify({data: result}));
+    } catch(err) {
+      output.setContent(JSON.stringify({error: err.message}));
+    }
+    return output;
+  }
+  // 一般模式：回傳 HTML 頁面
   return HtmlService.createHtmlOutputFromFile('index')
     .setTitle('KPI填報')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);

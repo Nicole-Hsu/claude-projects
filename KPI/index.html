@@ -440,8 +440,8 @@ function _makeGasRunner(s, f) {
     get(t, prop) {
       if (prop in t) return t[prop];
       return (...args) => {
-        fetch(_GAS_URL, {method:'POST', body:JSON.stringify({fn:prop, args})})
-          .then(r => r.json())
+        const _url = _GAS_URL + '?fn=' + encodeURIComponent(prop) + '&args=' + encodeURIComponent(JSON.stringify(args || []));
+        fetch(_url)
           .then(r => { if (r.error) throw new Error(r.error); return r.data; })
           .then(data => s && s(data))
           .catch(err => f && f(err));
@@ -1659,4 +1659,5 @@ if (sessionStorage.getItem('kpi_auth') === '1') {
 </script>
 </body>
 </html>
+
 
