@@ -1647,7 +1647,9 @@ function changeFs(d){
 
 // ════ Password ════
 function checkPw() {
-  const v = document.getElementById('pw-input').value;
+  const v = document.getElementById('pw-input').value
+    .replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+    .trim();
   if (v === '3500') {
     document.getElementById('pw-overlay').style.display = 'none';
     sessionStorage.setItem('kpi_auth','1');
