@@ -441,7 +441,7 @@ function _makeGasRunner(s, f) {
       if (prop in t) return t[prop];
       return (...args) => {
         const _url = _GAS_URL + '?fn=' + encodeURIComponent(prop) + '&args=' + encodeURIComponent(JSON.stringify(args || []));
-        fetch(_url)
+        fetch(_url).then(r => r.json())
           .then(r => { if (r.error) throw new Error(r.error); return r.data; })
           .then(data => s && s(data))
           .catch(err => f && f(err));
