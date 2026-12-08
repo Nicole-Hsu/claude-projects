@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // KPI 管理系統 — Google Apps Script Backend
 // ============================================================
 
@@ -38,6 +38,38 @@ function doGet() {
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
+
+// ─── REST API Entry Point（GitHub Pages fetch() 用）────────────
+function doPost(e) {
+  var output = ContentService.createTextOutput();
+  output.setMimeType(ContentService.MimeType.JSON);
+  try {
+    var req  = JSON.parse(e.postData.contents);
+    var fn   = req.fn;
+    var args = req.args || [];
+    var ALLOWED = {
+      getAllWorkItems:1, getGroups:1, getGroupItemsFull:1, getAllForms:1,
+      getWorkItemFull:1, getDashboard:1,
+      saveWorkItem:1, deleteWorkItem:1,
+      saveKPI:1, deleteKPI:1, moveKPI:1,
+      saveKPIAchievement:1, deleteKPIAchievement:1,
+      saveUnit:1, deleteUnit:1,
+      saveTeacher:1, deleteTeacher:1,
+      saveCoOrg:1, deleteCoOrg:1,
+      savePlanned:1, deletePlanned:1,
+      saveForm:1, deleteForm:1,
+      saveToPool2:1, deleteFromPool2:1, moveToPool1:1,
+      saveToPoolNext:1, updatePoolNext:1, deleteFromPoolNext:1, moveNextToPool2:1,
+      saveGroup:1, generateMonthlyReport:1
+    };
+    if (!ALLOWED[fn]) throw new Error('Not allowed: ' + fn);
+    var result = eval(fn).apply(null, args);
+    output.setContent(JSON.stringify({data: result}));
+  } catch(err) {
+    output.setContent(JSON.stringify({error: err.message}));
+  }
+  return output;
+}
 // ─── Helpers ─────────────────────────────────────────────────
 let _ssCache = null; // 同一次 GAS 執行內快取 Spreadsheet 物件
 function ss() {
@@ -1459,3 +1491,4 @@ function generateMonthlyReport(year, month) {
   Logger.log('✅ 月報已產生：' + url);
   return { success: true, url: url, title: title };
 }
+
