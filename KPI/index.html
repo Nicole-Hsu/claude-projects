@@ -270,7 +270,7 @@ a{color:var(--blue);text-decoration:none;}a:hover{text-decoration:underline;}
     <div style="font-size:2rem;margin-bottom:8px">🔐</div>
     <div style="font-size:1.1rem;font-weight:700;margin-bottom:4px;color:#1e293b">KPI填報系統</div>
     <div style="font-size:.83rem;color:#64748b;margin-bottom:20px">請輸入密碼以繼續</div>
-    <input id="pw-input" type="password" placeholder="輸入密碼" autocomplete="off"
+    <input id="pw-input" type="password" placeholder="輸入密碼" autocomplete="off" autofocus
       style="width:100%;padding:10px 14px;border:1px solid #e2e8f0;border-radius:8px;font-size:1rem;font-family:inherit;outline:none;margin-bottom:8px;text-align:center;letter-spacing:.15em"
       onkeydown="if(event.key==='Enter')checkPw()">
     <div id="pw-err" style="color:#dc2626;font-size:.8rem;min-height:18px;margin-bottom:8px"></div>
@@ -470,6 +470,10 @@ window.onload = () => {
   if (dl) ALL_NAMES.forEach(n => { const o = document.createElement('option'); o.value = n; dl.appendChild(o); });
   loadGroups(); loadItems();
   loadAllForms(); // 右側表單面板（全站去重）
+  if (sessionStorage.getItem('kpi_auth') !== '1') {
+    setTimeout(() => { const p = document.getElementById('pw-input'); if(p) p.focus(); }, 100);
+  }
+
 };
 
 function loadItems() {
