@@ -1,7 +1,6 @@
 <meta charset="utf-8">
 <title>AI 賦能照護基地成果儀表板</title>
 <meta name="claude:search" content="計畫成果儀表板：以分頁圖表呈現教育部實作場域設備精進計畫的量化指標、人才培育、智慧場域與設備、產學合作與經費執行。藍白科技風格的資料儀表板，含達成狀態燈號與設備使用統計。">
-<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
@@ -420,7 +419,7 @@ const BUILD = {
     const yrs = FIN.span.map((y) => y === '114' ? FIN.y1 : y === '115' ? FIN.y2 : FIN.yrs[y]), cols = [c.ok, c.c1, c.c2, c.c3];
     const G = [...FIN.span.map((y, i) => [y + ' 年度', yrs[i].r, yrs[i].capB + yrs[i].opB, cols[i % 4]]), [FUND_SPAN + (FIN.span.length > 2 ? ' 累計' : ' 合計'), OV.r12, yrs.reduce((a, o) => a + o.capB + o.opB, 0), c.c4]];
     const last = G.length - 1, small = G.length > 3;
-    const el = document.getElementById('c-fundgauge'), W = el ? el.clientWidth : 900, H = el ? el.clientHeight : 240, nar = false, tiny = W < 600, rows = Math.ceil(G.length / 2);
+    const el = document.getElementById('c-fundgauge'), W = el ? el.clientWidth : 900, H = el ? el.clientHeight : 240, nar = false, tiny = W < 450, rows = Math.ceil(G.length / 2);
     const ctr = (i) => { if (!nar) return [((i + 0.5) / G.length * 100) + '%', '55%']; const lone = i === last && G.length % 2 === 1; return [(lone ? 50 : ((i % 2) + 0.5) * 50) + '%', ((Math.floor(i / 2) + 0.5) / rows * 100 - 2) + '%']; };
     const rad = (i) => nar ? Math.round(Math.min(W / 4, H / rows / 2) * 0.82) : Math.round(Math.min(W / G.length / 2 * 0.86, H / 2 * 0.9) * (i === last ? 1 : 0.88));
     return { series: G.map(([n, v, b, col], i) => ({ type: 'gauge', center: ctr(i), radius: rad(i), startAngle: 200, endAngle: -20, min: 0, max: 100,
