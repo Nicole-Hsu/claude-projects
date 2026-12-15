@@ -1,6 +1,7 @@
 <meta charset="utf-8">
 <title>AI 賦能照護基地成果儀表板</title>
 <meta name="claude:search" content="計畫成果儀表板：以分頁圖表呈現教育部實作場域設備精進計畫的量化指標、人才培育、智慧場域與設備、產學合作與經費執行。藍白科技風格的資料儀表板，含達成狀態燈號與設備使用統計。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
@@ -128,6 +129,7 @@ footer summary{cursor:pointer;color:var(--fg);font-weight:600}
 .anim-in .tile,.anim-in .card{animation:riseIn .6s cubic-bezier(.2,.7,.2,1) both}
 .anim-in .tile:nth-child(2),.anim-in .card:nth-child(2){animation-delay:.08s}.anim-in .tile:nth-child(3),.anim-in .card:nth-child(3){animation-delay:.16s}
 .anim-in .tile:nth-child(4),.anim-in .card:nth-child(4){animation-delay:.24s}.anim-in .tile:nth-child(5),.anim-in .card:nth-child(5){animation-delay:.32s}
+@media(max-width:700px){.kpis,.cmp,.flow{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
@@ -418,12 +420,15 @@ const BUILD = {
     const yrs = FIN.span.map((y) => y === '114' ? FIN.y1 : y === '115' ? FIN.y2 : FIN.yrs[y]), cols = [c.ok, c.c1, c.c2, c.c3];
     const G = [...FIN.span.map((y, i) => [y + ' 年度', yrs[i].r, yrs[i].capB + yrs[i].opB, cols[i % 4]]), [FUND_SPAN + (FIN.span.length > 2 ? ' 累計' : ' 合計'), OV.r12, yrs.reduce((a, o) => a + o.capB + o.opB, 0), c.c4]];
     const last = G.length - 1, small = G.length > 3;
-    return { series: G.map(([n, v, b, col], i) => ({ type: 'gauge', center: [((i + 0.5) / G.length * 100) + '%', '55%'], radius: i === last ? (small ? '72%' : '92%') : (small ? '62%' : '80%'), startAngle: 200, endAngle: -20, min: 0, max: 100,
+    const el = document.getElementById('c-fundgauge'), W = el ? el.clientWidth : 900, H = el ? el.clientHeight : 240, nar = false, tiny = W < 600, rows = Math.ceil(G.length / 2);
+    const ctr = (i) => { if (!nar) return [((i + 0.5) / G.length * 100) + '%', '55%']; const lone = i === last && G.length % 2 === 1; return [(lone ? 50 : ((i % 2) + 0.5) * 50) + '%', ((Math.floor(i / 2) + 0.5) / rows * 100 - 2) + '%']; };
+    const rad = (i) => nar ? Math.round(Math.min(W / 4, H / rows / 2) * 0.82) : Math.round(Math.min(W / G.length / 2 * 0.86, H / 2 * 0.9) * (i === last ? 1 : 0.88));
+    return { series: G.map(([n, v, b, col], i) => ({ type: 'gauge', center: ctr(i), radius: rad(i), startAngle: 200, endAngle: -20, min: 0, max: 100,
       progress: { show: true, width: i === last ? 16 : 12, roundCap: true, itemStyle: { color: col } }, axisLine: { roundCap: true, lineStyle: { width: i === last ? 16 : 12, color: [[1, c.line]] } },
       axisTick: { show: false }, splitLine: { show: false }, axisLabel: { show: false }, pointer: { show: false }, anchor: { show: false },
-      title: { show: true, offsetCenter: [0, '62%'], color: c.fg, fontSize: 13, fontWeight: 700, lineHeight: 20, rich: { b: { fontSize: 12, color: c.muted, fontWeight: 400 } } },
+      title: { show: true, offsetCenter: [0, tiny ? '75%' : '62%'], color: c.fg, fontSize: tiny ? 11 : 13, fontWeight: 700, lineHeight: 20, rich: { b: { fontSize: tiny ? 10 : 12, color: c.muted, fontWeight: 400 } } },
       detail: { valueAnimation: true, offsetCenter: [0, '0%'], formatter: (val) => '{v|' + Number(val).toFixed(2) + '%}',
-        rich: { v: { fontSize: i === last ? (small ? 20 : 24) : (small ? 16 : 19), fontWeight: 800, color: c.fg, lineHeight: 34 }, n: { fontSize: 13, fontWeight: 700, color: c.fg, lineHeight: 20 }, b: { fontSize: 12, color: c.muted, lineHeight: 18 } } },
+        rich: { v: { fontSize: tiny ? (i === last ? 15 : 13) : i === last ? (small ? 20 : 24) : (small ? 16 : 19), fontWeight: 800, color: c.fg, lineHeight: 34 }, n: { fontSize: 13, fontWeight: 700, color: c.fg, lineHeight: 20 }, b: { fontSize: 12, color: c.muted, lineHeight: 18 } } },
       data: [{ value: v, name: n + '\n{b|核定 ' + fmt(w2(b)) + ' 萬}' }] })) }; },
   'c-donut': (c) => { const groups = [['已達成', ['達標'], c.ok], ['接近達成', ['推進中'], c.warn], ['持續推動', ['落後', '未填'], c.bad]];   // 只畫 115 年有目標的指標
     const st = groups.map(([n, ks, col]) => ({ name: n, value: has.filter((r) => ks.includes(r.燈號)).length, itemStyle: { color: col } })).filter((d) => d.value);
