@@ -1,0 +1,590 @@
+<meta charset="utf-8">
+<title>AI 賦能照護基地成果儀表板</title>
+<meta name="claude:search" content="計畫成果儀表板：以分頁圖表呈現教育部實作場域設備精進計畫的量化指標、人才培育、智慧場域與設備、產學合作與經費執行。藍白科技風格的資料儀表板，含達成狀態燈號與設備使用統計。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* 版面：頂部標題列＋六個分頁的計畫成果儀表板；風格固定為「科技藍白」（淡藍白底、亮藍與青色主色、橘色重點），不跟隨系統明暗 */
+:root{
+  --serif:"Noto Serif TC","Source Han Serif TC","PMingLiU",serif;
+  --sans:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --bg:#eef5fc; --bg2:#f6faff; --panel:#ffffff; --panel2:#eef5fd; --line:#d5e3f3; --fg:#0f2a4a; --muted:#5a7190;
+  --c1:#1e7be6; --c2:#f26b1d; --c3:#17b0c8; --c4:#4a5bd8; --ok:#1f9d63; --warn:#d99a06; --bad:#d64545; --na:#a9b8c9; --sample:#8a5cd6;
+  --glow:0 1px 2px rgba(15,42,74,.05), 0 8px 24px rgba(30,123,230,.08);
+  --hero:radial-gradient(70% 140% at 95% -20%, rgba(30,123,230,.18), transparent 60%), radial-gradient(60% 120% at 0% 120%, rgba(23,176,200,.14), transparent 60%);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:14px;line-height:1.55;font-variant-numeric:tabular-nums}
+.wrap{max-width:1320px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.yr-pick{align-self:center;margin-left:auto;display:flex;align-items:center;gap:8px;font-weight:700;color:var(--muted);font-size:14px}
+.yr-pick select{font:inherit;font-weight:800;color:var(--fg);padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg2,#fff);cursor:pointer;box-shadow:0 0 14px rgba(30,123,230,.18)}
+.book-btn{align-self:center;display:flex;gap:10px;align-items:center;padding:10px 20px;border-radius:999px;color:#4a2800;text-decoration:none;background:linear-gradient(135deg,#fcc419,#fab005);box-shadow:0 4px 14px rgba(250,176,5,.45),0 0 18px rgba(252,196,25,.3);transition:transform .15s,box-shadow .15s}
+.book-btn:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(250,176,5,.55),0 0 24px rgba(252,196,25,.4)}
+.book-btn b{display:block;font-size:15px;font-weight:800}.book-btn small{display:block;font-size:11.5px;color:#6b4300}
+header.top{background:var(--hero),var(--bg2);border-bottom:1px solid var(--line)}
+header.top .wrap{padding-block:22px 18px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-start;justify-content:space-between}
+.brand{display:flex;gap:14px;align-items:center;min-width:0}
+.logo{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-family:var(--mono);font-weight:700;color:#fff;background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.55),rgba(255,255,255,0) 46%),linear-gradient(135deg,var(--c1),var(--c3));box-shadow:0 6px 16px rgba(30,123,230,.38),0 0 22px rgba(23,176,200,.35),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -3px 6px rgba(0,0,0,.18);text-shadow:0 1px 2px rgba(0,0,0,.3);position:relative;overflow:hidden}
+.eyebrow{font-size:11.5px;letter-spacing:.16em;color:var(--c2);font-weight:700}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(20px,2.8vw,30px);margin:2px 0 2px;line-height:1.25;text-wrap:balance}
+.sub{color:var(--muted);font-size:13px;margin:0}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+.seg{display:flex;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.seg button{font:inherit;font-size:13px;border:0;background:none;color:var(--muted);padding:6px 12px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--c1);color:var(--bg);font-weight:700}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--c2);outline-offset:2px}
+.headline{max-width:1320px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 18px max(16px,env(safe-area-inset-left,0px))}
+.headline p{margin:0;font-size:clamp(15px,1.7vw,17px);max-width:90ch}
+.headline b{color:var(--c2);font-family:var(--mono)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:12px;color:var(--muted)}
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.tabs .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:0}
+.tabs button{font:inherit;font-size:15px;font-weight:600;white-space:nowrap;border:0;background:none;color:#334a66;padding:12px 18px 13px;border-radius:0;cursor:pointer;display:flex;gap:10px;align-items:center;position:relative;transition:color .15s}
+.tabs button .no{font-family:var(--mono);font-size:12px;font-weight:700;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#e6edf5;color:#5a7190;border:0;transition:background .15s,color .15s}
+.tabs button:hover{color:var(--c1)}
+.tabs button:hover .no{background:#d6e6fa;color:var(--c1)}
+.tabs button[aria-selected="true"]{color:var(--c1);font-weight:700;background:none}
+.tabs button[aria-selected="true"] .no{background:radial-gradient(circle at 32% 25%,rgba(255,255,255,.55),rgba(255,255,255,0) 50%),linear-gradient(135deg,var(--c1),var(--c3));color:#fff;box-shadow:0 3px 10px rgba(30,123,230,.45),0 0 14px rgba(23,176,200,.35),inset 0 1px 0 rgba(255,255,255,.6);text-shadow:0 1px 1px rgba(0,0,0,.25)}
+.tabs button[aria-selected="true"]::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:linear-gradient(90deg,var(--c1),var(--c3))}
+.tabs button:focus-visible{outline:2px solid var(--c1);outline-offset:-2px;border-radius:8px}
+main .wrap{padding-block:20px 48px}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));margin-bottom:16px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--glow);min-width:0;position:relative;overflow:hidden}
+.tile::after{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--accent,var(--c1));opacity:.95;box-shadow:0 2px 12px var(--accent,var(--c1)),0 0 4px var(--accent,var(--c1))}
+.tile::before{content:"";position:absolute;inset:0 0 auto;height:34px;background:linear-gradient(var(--accent,var(--c1)),transparent);opacity:.08;pointer-events:none}
+.tile .lab{font-size:15px;font-weight:700;color:var(--fg);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.tile .val{font-family:var(--mono);font-weight:700;font-size:clamp(22px,2.4vw,28px);margin:6px 0 2px;white-space:nowrap}
+.tile .val small{font-family:var(--sans);font-size:12.5px;color:var(--muted);font-weight:500;margin-left:4px}
+.tile .foot{font-size:12px;color:var(--muted)}
+.tile .goal{margin-top:8px}
+.tile-mid{display:flex;flex-direction:column}.tile-mid .val{flex:1;display:flex;align-items:center;justify-content:center;font-size:clamp(30px,3.4vw,40px)}.tile-mid .foot:empty{display:none}
+.exam{border-radius:18px;overflow:hidden;margin-bottom:16px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--glow)}
+.exam-vals{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px 20px}
+.exam-vals>div{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;border:1px solid var(--line);border-left:4px solid var(--v);background:var(--panel)}
+.exam-vals .ic{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--v);background:color-mix(in srgb,var(--v) 14%,transparent)}
+.exam-vals b{display:block;font-size:14.5px;color:var(--fg)}.exam-vals p{margin:2px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
+@media(max-width:900px){.exam-vals{grid-template-columns:1fr}}
+.exam-hd{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:22px 26px;color:#fff;background:linear-gradient(120deg,#16306b,#13506e 60%,#0f6b73)}
+.exam-hd h2{margin:10px 0 6px;font-size:clamp(20px,2.2vw,28px);font-weight:800;letter-spacing:.5px}
+.exam-hd p{margin:0;font-size:13.5px;opacity:.85}
+.exam-tag{display:inline-block;font-size:12.5px;font-weight:700;color:#ffd166;border:1px solid rgba(255,209,102,.55);border-radius:999px;padding:3px 12px}
+.exam-stats{display:flex;gap:10px}
+.exam-stats div{min-width:118px;text-align:center;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}
+.exam-stats b{display:block;font-size:26px;color:#ffd166;font-weight:800;line-height:1.2}
+.exam-stats b small{font-size:13px;margin-left:3px}
+.exam-stats span{display:block;font-size:12.5px;font-weight:700;margin-top:2px}
+.exam-stats i{display:block;font-style:normal;font-size:11px;opacity:.75}
+.exam-tl{list-style:none;margin:0;padding:16px 20px;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;counter-reset:s}
+.exam-tl li{position:relative;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2)}
+.exam-tl li:not(:last-child)::after{content:"›";position:absolute;right:-9px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:18px}
+.exam-tl em{display:inline-block;font-style:normal;font-family:var(--mono);font-size:12px;font-weight:700;color:#fff;background:var(--c1);border-radius:6px;padding:1px 8px}
+.exam-tl b{display:block;margin-top:6px;font-size:13.5px;color:var(--fg)}
+.exam-tl li.hl{border-color:#2e9e6a;background:rgba(46,158,106,.08)}.exam-tl li.hl em{background:#2e9e6a}
+@media(max-width:900px){.exam-tl{grid-template-columns:1fr 1fr}.exam-tl li::after{display:none}}
+
+.fundrow{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px}.fundrow>*{grid-column:auto!important;min-width:0}.fundside{display:grid;gap:12px;grid-auto-rows:1fr}
+@media(max-width:900px){.fundrow{grid-template-columns:1fr}}
+.badge{font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid currentColor;white-space:nowrap;font-weight:600}
+.b-real{color:var(--ok)} .b-sample{color:var(--sample)} .b-mix{color:var(--warn)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(12,minmax(0,1fr))}
+.card{grid-column:span 12;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--glow);min-width:0}
+@media(min-width:900px){.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}}
+.card h3{margin:0;font-size:15.5px;font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c1);box-shadow:0 0 10px var(--c1)}
+.card .desc{margin:4px 0 8px;color:var(--muted);font-size:12.5px}
+.ch{width:100%;height:300px}
+.ch.tall{height:400px}.ch.xl{height:560px}.ch.sm{height:220px}
+.scrollx{overflow-x:auto}
+.scrollx .ch{min-width:860px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:9px 10px;border-bottom:1px solid var(--line);background:var(--panel2);white-space:nowrap;position:sticky;top:0}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;font-family:var(--mono);white-space:nowrap}
+td.sm{color:var(--muted);font-size:12px;min-width:200px}
+tr.grp td{background:color-mix(in srgb,var(--c1) 12%,transparent);color:var(--c1);font-weight:700;font-size:12.5px}
+.tbl{overflow:auto;max-height:620px;border:1px solid var(--line);border-radius:12px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:1px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.na{color:var(--na)}
+.tag{font-size:10.5px;padding:0 5px;border-radius:4px;background:var(--sample);color:var(--bg);font-weight:700;margin-left:5px;vertical-align:1px}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 10px;font-size:13px;color:var(--muted)}
+select{font:inherit;font-size:13px;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+.cmp{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.cmp .it{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel2)}
+.cmp h4{margin:0 0 6px;font-size:14px;color:var(--c2)}
+.cmp .row{display:grid;grid-template-columns:4.5em 1fr;gap:6px;font-size:12.5px;margin-top:6px}
+.cmp .k{color:var(--muted)}
+.flow{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.flow .st{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2)}
+.flow .st b{display:block;font-family:var(--mono);color:var(--c1);font-size:12px}
+.note{border-left:3px solid var(--c2);background:color-mix(in srgb,var(--c2) 10%,transparent);padding:10px 14px;border-radius:8px;font-size:13px;margin:0 0 14px}
+[hidden]{display:none!important}
+footer{color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);margin-top:24px;padding-top:14px}
+footer summary{cursor:pointer;color:var(--fg);font-weight:600}
+@keyframes riseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.anim-in .tile,.anim-in .card{animation:riseIn .6s cubic-bezier(.2,.7,.2,1) both}
+.anim-in .tile:nth-child(2),.anim-in .card:nth-child(2){animation-delay:.08s}.anim-in .tile:nth-child(3),.anim-in .card:nth-child(3){animation-delay:.16s}
+.anim-in .tile:nth-child(4),.anim-in .card:nth-child(4){animation-delay:.24s}.anim-in .tile:nth-child(5),.anim-in .card:nth-child(5){animation-delay:.32s}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">AI</div>
+      <div>
+        <h1>AI 賦能高齡暨健康照護人才培育基地</h1>
+        <p class="sub" style="color:#b84a0b;font-weight:600">長庚科技大學 護理學院・健康暨高齡照護研發中心</p>
+      </div>
+    </div>
+    <label class="yr-pick" title="切換年度">年度
+      <select id="yr-sel" aria-label="切換年度"></select>
+    </label>
+    <a class="book-btn" href="https://nicole-hsu.github.io/claude-projects/equip.html" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg>
+      <span><b>AI 實作場域設備預約</b><small>校內教職員登入後預約</small></span>
+    </a>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="分頁">
+  <div class="wrap" role="tablist">
+    <button type="button" role="tab" id="tab-overview" data-tab="overview" aria-selected="true"><span class="no">1</span>成果總覽</button>
+    <button type="button" role="tab" id="tab-kpi" data-tab="kpi" aria-selected="false"><span class="no">2</span>量化指標</button>
+    <button type="button" role="tab" id="tab-talent" data-tab="talent" aria-selected="false"><span class="no">3</span>人才培育</button>
+    <button type="button" role="tab" id="tab-equip" data-tab="equip" aria-selected="false"><span class="no">4</span>場域設備與使用率</button>
+    <button type="button" role="tab" id="tab-industry" data-tab="industry" aria-selected="false"><span class="no">5</span>產學合作與國際交流</button>
+    <button type="button" role="tab" id="tab-fund" data-tab="fund" aria-selected="false"><span class="no">6</span>經費執行</button>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+
+<!-- 1 總覽 -->
+<section id="p-overview" data-panel="overview">
+  <div class="grid" style="margin-bottom:16px">
+    <div class="card s12"><h3>計畫特色：前期成果延續與本期計畫升級</h3><p class="desc">以「AI 賦能人本照護」為核心，透過產官學研結盟，從課程、場域、師資與人才培育面向同步強化</p>
+      <div class="cmp">
+        <div class="it"><h4>課程</h4><div style="font-size:13px;line-height:1.7">「AI 素養 → 核心必修 → 雙軌微學程」三層體系</div></div>
+        <div class="it"><h4>場域</h4><div style="font-size:13px;line-height:1.7">整合 AIoT 設備<br>串聯智慧病房、高齡示範屋與長照基地<br>支援居家醫院（HaH）模組化情境教學</div></div>
+        <div class="it"><h4>師資與認證</h4><div style="font-size:13px;line-height:1.7">建立 AI 賦能種子教師培育制度<br>增設人機協作實作培訓與分級能力認證</div></div>
+        <div class="it"><h4>平台與擴散</h4><div style="font-size:13px;line-height:1.7">CARE Learning Hub 升級<br>串聯夥伴學校共享共授<br>對接長庚醫療體系去識別 NIS<br>國家照服員考場永續營運</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="kpis" id="tiles"></div>
+  <div class="grid">
+    <div class="card s6"><h3><span class="Y">115</span>年度計劃工作項目推動情形</h3><div class="ch" id="c-radar"></div></div>
+    <div class="card s6"><h3><span class="Y">115</span>年度目標達成率</h3><p class="desc" id="donut-desc"><span class="Y">115</span>年度量化指標推動狀態</p><div class="ch" id="c-donut"></div></div>
+  </div>
+</section>
+
+<!-- 7 設備預約統計（由 booking_frame.py 嵌入，資料來自設備預約系統）-->
+<!-- 2 KPI -->
+<section id="p-kpi" data-panel="kpi" hidden>
+  <p class="note">本計畫依核定計畫書設定 41 項量化指標，分年訂定 115–117 年目標。下表列出各指標的年度目標與目前實際值。</p>
+  <div class="grid">
+    <div class="card s12"><h3><span class="Y">115</span> 年度各項指標達成率</h3><p class="desc">虛線為年度目標（100%）；標籤顯示實際達成率</p><div class="ch xl" id="c-kpibar"></div></div>
+    <div class="card s12"><h3>量化指標一覽</h3>
+      <div class="tools"><label for="f-facet">工作項目</label><select id="f-facet"></select><label for="f-state">狀態</label><select id="f-state"><option value="">全部</option><option>已達成</option><option>接近達成</option><option>持續推動</option><option>116 年起計</option></select><select id="f-src" hidden><option value=""></option></select></div>
+      <div class="tbl"><table><thead><tr><th>編號</th><th>指標</th><th>單位</th><th><span class="Y">115</span> 目標</th><th><span class="Y">115</span> 實際</th><th>達成率</th><th>狀態</th><th><span class="O0">116</span> 目標</th><th><span class="O1">117</span> 目標</th><th>說明</th></tr></thead><tbody id="t-kpi"></tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 人才培育 -->
+<section id="p-talent" data-panel="talent" hidden>
+  <p class="note">本基地以「課程實作化、情境模擬化、場域運作化」培育兼具 AI 素養與人本照護能力的健康照護人才，並以客觀評量檢核學習成效。</p>
+  <div class="grid">
+    <div class="card s12"><h3>AI 賦能護理完整教學流程</h3><p class="desc">教學模式由傳統技能操作，轉化為以臨床推理與決策為核心之情境式學習</p>
+      <div class="flow" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr))">
+        <div class="st"><b>STEP 1</b>資料蒐集</div>
+        <div class="st"><b>STEP 2</b>異常辨識</div>
+        <div class="st"><b>STEP 3</b>臨床判讀</div>
+        <div class="st"><b>STEP 4</b>護理紀錄</div>
+        <div class="st"><b>STEP 5</b>智慧交班</div>
+        <div class="st"><b>STEP 6</b>情境模擬</div>
+        <div class="st"><b>STEP 7</b>能力驗證</div>
+      </div>
+      <p class="desc" style="margin-top:10px">代表設備：NIS 擬真護理資訊系統、AI 語音護理紀錄 CDSS 系統、AI 虛擬護理師機器人、智能運動輔助機器人</p>
+    </div>
+    <div class="card s7"><h3>臨床技能檢定（OSCE）通過率與應考人數 <span class="badge b-real">實際</span></h3><p class="desc"><span id="osce-yrs">105–114 學年</span>，彙整表；紅色虛線為計畫書 115 學年門檻 85%</p><div class="ch tall" id="c-osce"></div></div>
+    <div class="card s5"><h3>情境教學與 VR 教學使用人次 <span class="badge b-real">實際</span></h3><p class="desc"><span id="scene-yrs">111–114 學年</span>，二技與四技合計</p><div class="ch tall" id="c-scene"></div></div>
+  </div>
+</section>
+
+<!-- 4 設備 -->
+<section id="p-equip" data-panel="equip" hidden>
+  <div id="booking-loading" style="display:flex;align-items:center;gap:12px;justify-content:center;padding:48px 0;color:var(--muted);font-weight:600"><span style="width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--c1);border-radius:50%;animation:bkspin .8s linear infinite"></span>正在讀取設備預約系統的即時資料…</div><style>@keyframes bkspin{to{transform:rotate(360deg)}}</style><iframe id="booking-frame" title="設備使用統計（即時）" data-src="https://script.google.com/macros/s/AKfycbxoueIMxx651UTUY91CgijXqQJG4DbMQ0vYxi4rdh_cvGiiDrKXrmLu0kSOPUv0HxntJA/exec?page=stats" style="width:100%;border:0;height:0;display:block"></iframe><script>addEventListener("message",e=>{if(e.data&&e.data.bookingFrameH){document.getElementById("booking-frame").style.height=(e.data.bookingFrameH+20)+"px";const l=document.getElementById("booking-loading");if(l)l.remove();}});new IntersectionObserver((es,o)=>{if(!es.some(x=>x.isIntersecting))return;o.disconnect();const f=document.getElementById("booking-frame");f.src=f.dataset.src+(typeof YQ!=="undefined"?YQ:"");setTimeout(()=>{const l=document.getElementById("booking-loading");if(l){l.innerHTML="還在載入，請稍候（也可<a href=\"https://script.google.com/macros/s/AKfycbxoueIMxx651UTUY91CgijXqQJG4DbMQ0vYxi4rdh_cvGiiDrKXrmLu0kSOPUv0HxntJA/exec?page=stats\" target=_blank>另開視窗</a>）";document.getElementById("booking-frame").style.height="900px";}},10000);},{rootMargin:"3000px"}).observe(document.getElementById("booking-loading"));setTimeout(()=>fetch(document.getElementById("booking-frame").dataset.src+(typeof YQ!=="undefined"?YQ:""),{mode:"no-cors"}).catch(()=>{}),1000);</script>
+</section>
+
+<!-- 5 產學 -->
+<section id="p-industry" data-panel="industry" hidden>
+  <div class="exam">
+    <div class="exam-hd">
+      <div><span class="exam-tag">★ 國家級技術士檢定考場認證達成</span>
+        <h2>榮獲「即測即評及發證」學科測試場地評鑑合格證書</h2>
+        <p>建構「培訓—實作—考照」一站式人才培育基地</p></div>
+      <div class="exam-stats">
+        <div><b>學・術</b><span>雙考場量能</span><i>學科認證＋術科開考</i></div>
+      </div>
+    </div>
+    <div class="exam-vals">
+      <div style="--v:#1e7be6"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span><div><b>訓考合一・即時取證</b><p>結合培訓與檢定，學員完訓後可就近銜接即測即評檢定</p></div></div>
+      <div style="--v:#17a589"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg></span><div><b>對接超高齡產業人力需求</b><p>擴大照顧服務員與高齡健康照護專業認證量能，強化區域服務能量</p></div></div>
+      <div style="--v:#e08a12"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M3 21v-5h5"/></svg></span><div><b>支撐基地永續經營</b><p>建立國家級檢定考場常態收益，回饋實作場域設備維護與耗材更新</p></div></div>
+    </div>
+  </div>
+  <div id="industry-loading" style="display:flex;align-items:center;gap:12px;justify-content:center;padding:48px 0;color:var(--muted);font-weight:600"><span style="width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--c1);border-radius:50%;animation:bkspin .8s linear infinite"></span>正在讀取填報表單的即時資料…</div><iframe id="industry-frame" title="產學合作與國際交流（即時）" data-src="https://script.google.com/macros/s/AKfycbxoueIMxx651UTUY91CgijXqQJG4DbMQ0vYxi4rdh_cvGiiDrKXrmLu0kSOPUv0HxntJA/exec?page=industry" style="width:100%;border:0;height:0;display:block"></iframe><script>addEventListener("message",e=>{if(e.data&&e.data.industryFrameH){document.getElementById("industry-frame").style.height=(e.data.industryFrameH+20)+"px";const l=document.getElementById("industry-loading");if(l)l.remove();}});new IntersectionObserver((es,o)=>{if(!es.some(x=>x.isIntersecting))return;o.disconnect();const f=document.getElementById("industry-frame");f.src=f.dataset.src+(typeof YQ!=="undefined"?YQ:"");setTimeout(()=>{const l=document.getElementById("industry-loading");if(l){l.innerHTML="還在載入，請稍候（也可<a href=\"https://script.google.com/macros/s/AKfycbxoueIMxx651UTUY91CgijXqQJG4DbMQ0vYxi4rdh_cvGiiDrKXrmLu0kSOPUv0HxntJA/exec?page=industry\" target=_blank>另開視窗</a>）";document.getElementById("industry-frame").style.height="900px";}},12000);},{rootMargin:"3000px"}).observe(document.getElementById("industry-loading"));setTimeout(()=>fetch(document.getElementById("industry-frame").dataset.src+(typeof YQ!=="undefined"?YQ:""),{mode:"no-cors"}).catch(()=>{}),1000);</script>
+</section>
+
+<!-- 6 經費 -->
+<section id="p-fund" data-panel="fund" hidden>
+  <div class="fundrow">
+    <div class="card"><h3>教育部補助款執行率</h3><p class="desc"><span id="fund-span">114、115 年度及兩年合計</span>之補助款執行率（依經費報表即時計算）；另學校配合自籌 1,000 萬元</p><div class="ch" id="c-fundgauge" style="height:240px"></div></div>
+    <div class="fundside" id="tiles-fd"></div>
+  </div>
+  <div class="grid">
+    <div class="card s12"><h3>設備投入與教學培育成本效益分析 <span class="badge b-real">即時</span></h3><div id="bubble-loading" style="display:flex;align-items:center;gap:12px;justify-content:center;padding:48px 0;color:var(--muted);font-weight:600"><span style="width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--c1);border-radius:50%;animation:bkspin .8s linear infinite"></span>正在讀取設備預約系統的即時資料…</div><iframe id="bubble-frame" title="設備投入與教學培育成本效益分析（即時）" data-src="https://script.google.com/macros/s/AKfycbxoueIMxx651UTUY91CgijXqQJG4DbMQ0vYxi4rdh_cvGiiDrKXrmLu0kSOPUv0HxntJA/exec?page=bubble&mode=all" style="width:100%;border:0;height:0;display:block"></iframe><script>addEventListener("message",e=>{if(e.data&&e.data.bubbleFrameH){document.getElementById("bubble-frame").style.height=(e.data.bubbleFrameH+10)+"px";const l=document.getElementById("bubble-loading");if(l)l.remove();}});new IntersectionObserver((es,o)=>{if(!es.some(x=>x.isIntersecting))return;o.disconnect();const f=document.getElementById("bubble-frame");f.src=f.dataset.src;setTimeout(()=>{const l=document.getElementById("bubble-loading");if(l){l.innerHTML="還在載入，請稍候（也可<a href=\"https://script.google.com/macros/s/AKfycbxoueIMxx651UTUY91CgijXqQJG4DbMQ0vYxi4rdh_cvGiiDrKXrmLu0kSOPUv0HxntJA/exec?page=bubble&mode=all\" target=_blank>另開視窗</a>）";f.style.height="640px";}},12000);},{rootMargin:"3000px"}).observe(document.getElementById("bubble-loading"));setTimeout(()=>fetch(document.getElementById("bubble-frame").dataset.src,{mode:"no-cors"}).catch(()=>{}),1500);</script></div>
+  </div>
+</section>
+
+</div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<script>
+// ── 2026-12-15 年度切換：網址 ?y=116 或上方選單；預設＝今年（民國），限 115–117 ──
+const YEARS = [115, 116, 117], SNAP_Y = 115;   // SNAP_Y：產生網頁時預先存入快照的年度
+const Y = (() => { const q = +new URLSearchParams(location.search).get('y'), now = new Date().getFullYear() - 1911; return YEARS.includes(q) ? q : Math.min(117, Math.max(115, now)); })();
+const OTH = YEARS.filter((y) => y !== Y), TG = (r) => r['目標' + Y], AC = (r) => r['實際' + Y] ?? null;
+const FUND_SPAN = Y === 115 ? '114＋115' : '114～' + Y;
+const YQ = '&year=' + Y;
+const D = {"kpi": [{"編號": "K01", "構面": "課程教材創新", "指標": "資源共享：設備使用人次", "單位": "人次", "目標114": 0, "目標115": 0, "目標116": 400, "目標117": 800, "實際115": null, "資料狀態": "不適用", "說明": "116 年起計"}, {"編號": "K02", "構面": "課程教材創新", "指標": "資源共享：設備使用時數", "單位": "小時", "目標114": 0, "目標115": 0, "目標116": 900, "目標117": 1200, "實際115": null, "資料狀態": "不適用", "說明": "116 年起計"}, {"編號": "K03", "構面": "產官學研合作成果擴散", "指標": "自編教材", "單位": "套", "目標114": 0, "目標115": 10, "目標116": 20, "目標117": 30, "實際115": 10, "資料狀態": "實際", "說明": "教材教學資源 10 份"}, {"編號": "K04", "構面": "課程教材創新", "指標": "教師編輯實習實作手冊／教材", "單位": "件", "目標114": 0, "目標115": 20, "目標116": 30, "目標117": 50, "實際115": 20, "資料狀態": "實際", "說明": "5 家實習機構、20 項實習單位手冊"}, {"編號": "K05", "構面": "智慧照護教學場域優化", "指標": "企業捐贈教學設備或材料", "單位": "件", "目標114": 0, "目標115": 0, "目標116": 5, "目標117": 6, "實際115": 2, "資料狀態": "實際", "說明": "新北市立土城醫院、福樂多老人福祉企業捐贈"}, {"編號": "K06", "構面": "智慧照護教學場域優化", "指標": "企業捐贈金額", "單位": "仟元", "目標114": 0, "目標115": 0, "目標116": 500, "目標117": 1000, "實際115": 200, "資料狀態": "實際", "說明": ""}, {"編號": "K07", "構面": "師資與專業人才培訓", "指標": "培育學生人數（修習本計畫課程）", "單位": "人", "目標114": 0, "目標115": 0, "目標116": 120, "目標117": 120, "實際115": null, "資料狀態": "不適用", "說明": "116 年起計"}, {"編號": "K08", "構面": "師資與專業人才培訓", "指標": "培訓種子教師人數", "單位": "人", "目標114": 0, "目標115": 30, "目標116": 40, "目標117": 50, "實際115": 395, "資料狀態": "實際", "說明": ""}, {"編號": "K09", "構面": "師資與專業人才培訓", "指標": "協同教學之業師", "單位": "人", "目標114": 0, "目標115": 0, "目標116": 5, "目標117": 10, "實際115": null, "資料狀態": "不適用", "說明": "116 年起計"}, {"編號": "K10", "構面": "師資與專業人才培訓", "指標": "教學共授：教材／教案模組共同產出", "單位": "件", "目標114": 0, "目標115": 2, "目標116": 2, "目標117": 2, "實際115": 2, "資料狀態": "實際", "說明": ""}, {"編號": "K11", "構面": "師資與專業人才培訓", "指標": "教學共授：臨床案例／情境教案", "單位": "次", "目標114": 0, "目標115": 2, "目標116": 2, "目標117": 2, "實際115": 0, "資料狀態": "實際", "說明": ""}, {"編號": "K12", "構面": "師資與專業人才培訓", "指標": "夥伴共授／講座場次", "單位": "次", "目標114": 0, "目標115": 2, "目標116": 3, "目標117": 3, "實際115": 1, "資料狀態": "實際", "說明": ""}, {"編號": "K13", "構面": "師資與專業人才培訓", "指標": "智慧醫療觀摩見習場次", "單位": "場", "目標114": 0, "目標115": 2, "目標116": 3, "目標117": 5, "實際115": 10, "資料狀態": "實際", "說明": ""}, {"編號": "K14", "構面": "師資與專業人才培訓", "指標": "觀摩見習參與師生（含夥伴學校）", "單位": "人次", "目標114": 0, "目標115": 20, "目標116": 50, "目標117": 100, "實際115": 152, "資料狀態": "實際", "說明": ""}, {"編號": "K15", "構面": "師資與專業人才培訓", "指標": "AI 賦能種子教師培訓場次", "單位": "場", "目標114": 0, "目標115": 3, "目標116": 3, "目標117": 3, "實際115": 10, "資料狀態": "實際", "說明": "AI 智能臨床模擬、智慧護理、GenAI 教學應用等"}, {"編號": "K16", "構面": "師資與專業人才培訓", "指標": "AI 賦能種子教師培訓人次", "單位": "人次", "目標114": 0, "目標115": 30, "目標116": 30, "目標117": 30, "實際115": 395, "資料狀態": "實際", "說明": "含夥伴學校教師"}, {"編號": "K17", "構面": "產官學研合作成果擴散", "指標": "企業委託服務件數", "單位": "件", "目標114": 0, "目標115": 3, "目標116": 6, "目標117": 9, "實際115": 2, "資料狀態": "實際", "說明": "長照人才培訓相關委託"}, {"編號": "K18", "構面": "產官學研合作成果擴散", "指標": "企業委託服務金額", "單位": "仟元", "目標114": 0, "目標115": 300, "目標116": 600, "目標117": 900, "實際115": 770, "資料狀態": "實際", "說明": ""}, {"編號": "K19", "構面": "產官學研合作成果擴散", "指標": "企業委託服務：學生參與", "單位": "人", "目標114": 0, "目標115": 10, "目標116": 20, "目標117": 30, "實際115": 0, "資料狀態": "實際", "說明": ""}, {"編號": "K20", "構面": "產官學研合作成果擴散", "指標": "協助企業／機構代訓員工", "單位": "人次", "目標114": 0, "目標115": 0, "目標116": 30, "目標117": 50, "實際115": null, "資料狀態": "不適用", "說明": "116 年起計"}, {"編號": "K21", "構面": "產官學研合作成果擴散", "指標": "協助代訓金額", "單位": "仟元", "目標114": 0, "目標115": 0, "目標116": 60, "目標117": 100, "實際115": null, "資料狀態": "不適用", "說明": "116 年起計"}, {"編號": "K22", "構面": "產官學研合作成果擴散", "指標": "企業／機構員工培訓場次", "單位": "場", "目標114": 0, "目標115": 1, "目標116": 2, "目標117": 2, "實際115": 21, "資料狀態": "實際", "說明": "護理人員與長照人員線上繼續教育"}, {"編號": "K23", "構面": "產官學研合作成果擴散", "指標": "企業／機構員工培訓人次", "單位": "人次", "目標114": 0, "目標115": 5, "目標116": 20, "目標117": 30, "實際115": 2573, "資料狀態": "實際", "說明": "護理人員與長照人員線上繼續教育"}, {"編號": "K24", "構面": "產官學研合作成果擴散", "指標": "與本計畫直接相關之產學合作件數", "單位": "件", "目標114": 0, "目標115": 3, "目標116": 4, "目標117": 5, "實際115": 3, "資料狀態": "實際", "說明": "與本計畫直接相關之合作案"}, {"編號": "K25", "構面": "產官學研合作成果擴散", "指標": "與本計畫直接相關之產學合作金額", "單位": "仟元", "目標114": 0, "目標115": 5000, "目標116": 8000, "目標117": 10000, "實際115": 11051, "資料狀態": "實際", "說明": ""}, {"編號": "K26", "構面": "產官學研合作成果擴散", "指標": "產學合作：參與教師", "單位": "人次", "目標114": 0, "目標115": 10, "目標116": 20, "目標117": 20, "實際115": 26, "資料狀態": "實際", "說明": ""}, {"編號": "K27", "構面": "產官學研合作成果擴散", "指標": "產學合作：參與學生", "單位": "人次", "目標114": 0, "目標115": 30, "目標116": 40, "目標117": 40, "實際115": 0, "資料狀態": "實際", "說明": ""}, {"編號": "K28", "構面": "產官學研合作成果擴散", "指標": "國際合作：研討交流", "單位": "次", "目標114": 0, "目標115": 2, "目標116": 3, "目標117": 4, "實際115": 2, "資料狀態": "實際", "說明": "國際研習、專題演講、海外學校參訪"}, {"編號": "K29", "構面": "產官學研合作成果擴散", "指標": "國際合作：共同成果發表", "單位": "件", "目標114": 0, "目標115": 0, "目標116": 2, "目標117": 3, "實際115": null, "資料狀態": "不適用", "說明": "116 年起計"}, {"編號": "K30", "構面": "產官學研合作成果擴散", "指標": "國際合作合約", "單位": "件", "目標114": 0, "目標115": 1, "目標116": 1, "目標117": 1, "實際115": 1, "資料狀態": "實際", "說明": "TACCAA 國際合作 MOU"}, {"編號": "K31", "構面": "產官學研合作成果擴散", "指標": "國際交流人次", "單位": "人次", "目標114": 0, "目標115": 5, "目標116": 5, "目標117": 10, "實際115": 102, "資料狀態": "實際", "說明": "美、越、泰、港等師生雙向參訪"}, {"編號": "K32", "構面": "產官學研合作成果擴散", "指標": "學生取得護理師相關證照", "單位": "人次", "目標114": 0, "目標115": 0, "目標116": 0, "目標117": 200, "實際115": null, "資料狀態": "不適用", "說明": "117 年計"}, {"編號": "K33", "構面": "產官學研合作成果擴散", "指標": "AI 能力認證：機制共商會議", "單位": "次", "目標114": 0, "目標115": 2, "目標116": 2, "目標117": 2, "實際115": 2, "資料狀態": "實際", "說明": "AI 能力認證機制與夥伴學校共商"}, {"編號": "K34", "構面": "產官學研合作成果擴散", "指標": "AI 能力認證：辦理梯次", "單位": "梯次", "目標114": 0, "目標115": 1, "目標116": 1, "目標117": 2, "實際115": 1, "資料狀態": "實際", "說明": ""}, {"編號": "K35", "構面": "產官學研合作成果擴散", "指標": "AI 能力認證：通過人數", "單位": "人", "目標114": 0, "目標115": 30, "目標116": 30, "目標117": 150, "實際115": 26, "資料狀態": "實際", "說明": ""}, {"編號": "K36", "構面": "產官學研合作成果擴散", "指標": "媒體新聞稿／新聞", "單位": "次", "目標114": 0, "目標115": 2, "目標116": 2, "目標117": 2, "實際115": 17, "資料狀態": "實際", "說明": ""}, {"編號": "K37", "構面": "產官學研合作成果擴散", "指標": "專題報導／採訪", "單位": "次", "目標114": 0, "目標115": 1, "目標116": 1, "目標117": 1, "實際115": 1, "資料狀態": "實際", "說明": ""}, {"編號": "K38", "構面": "產官學研合作成果擴散", "指標": "官方社群貼文", "單位": "則", "目標114": 0, "目標115": 3, "目標116": 10, "目標117": 20, "實際115": 7, "資料狀態": "實際", "說明": ""}, {"編號": "K39", "構面": "產官學研合作成果擴散", "指標": "受眾觸及量", "單位": "人次", "目標114": 0, "目標115": 500, "目標116": 1000, "目標117": 2000, "實際115": 86370, "資料狀態": "實際", "說明": ""}, {"編號": "K40", "構面": "產官學研合作成果擴散", "指標": "參與國際競賽", "單位": "件", "目標114": 0, "目標115": 1, "目標116": 2, "目標117": 2, "實際115": 2, "資料狀態": "實際", "說明": "2026 韓國首爾國際發明展 2 件作品"}, {"編號": "K41", "構面": "產官學研合作成果擴散", "指標": "成果交流發表", "單位": "件", "目標114": 0, "目標115": 1, "目標116": 2, "目標117": 2, "實際115": 16, "資料狀態": "實際", "說明": "研討會口頭與海報發表"}], "equipment": [{"設備編號": "EQ01", "類別": "臨床照護與監測", "設備名稱": "智慧床墊照護系統（1對2）", "數量": 1, "場域": "5F 智慧長照機構示範教室", "預估經費元": 169000, "對應課程": "長期照護", "本學期使用節數": 6, "驗收狀態": "已驗收"}, {"設備編號": "EQ02", "類別": "臨床照護與監測", "設備名稱": "電子紙床頭顯示卡", "數量": 4, "場域": "5F 智慧長照機構示範教室", "預估經費元": 158000, "對應課程": "長期照護、智慧科技於健康照護", "本學期使用節數": 3, "驗收狀態": "已驗收"}, {"設備編號": "EQ03", "類別": "臨床照護與監測", "設備名稱": "行動居家護理包", "數量": 1, "場域": "NB105 高齡智慧自立生活示範屋", "預估經費元": 210000, "對應課程": "長期照護、高齡照護、失智照護", "本學期使用節數": 3, "驗收狀態": "已驗收"}, {"設備編號": "EQ04", "類別": "臨床照護與監測", "設備名稱": "三合一生理監視器", "數量": 12, "場域": "NB104 智慧病房示範教室", "預估經費元": 1656000, "對應課程": "基本護理學、內外科護理學", "本學期使用節數": 10, "驗收狀態": "已驗收"}, {"設備編號": "EQ05", "類別": "臨床照護與監測", "設備名稱": "生命徵象偵測預警儀", "數量": 1, "場域": "NB104 智慧病房示範教室", "預估經費元": 178000, "對應課程": "基本護理學、智慧症狀評估與護理", "本學期使用節數": 14, "驗收狀態": "已驗收"}, {"設備編號": "EQ06", "類別": "臨床照護與監測", "設備名稱": "護理工作車用電腦", "數量": 14, "場域": "NB104 智慧病房示範教室", "預估經費元": 490000, "對應課程": "基本護理學、內外科護理學", "本學期使用節數": 6, "驗收狀態": "已驗收"}, {"設備編號": "EQ07", "類別": "臨床照護與監測", "設備名稱": "智慧電動病床", "數量": 1, "場域": "NB104 智慧病房示範教室", "預估經費元": 288000, "對應課程": "基本護理學、內外科護理學、智慧科技於護理應用", "本學期使用節數": 7, "驗收狀態": "已驗收"}, {"設備編號": "EQ08", "類別": "臨床照護與監測", "設備名稱": "無線傳輸 POCT 血糖儀", "數量": 4, "場域": "NB104 智慧病房示範教室", "預估經費元": 52000, "對應課程": "內外科護理學、慢病照護", "本學期使用節數": 2, "驗收狀態": "已驗收"}, {"設備編號": "EQ09", "類別": "臨床照護與監測", "設備名稱": "智慧護理工作車", "數量": 1, "場域": "NB104 智慧病房示範教室", "預估經費元": 2450000, "對應課程": "智慧輔具與 AI 輔助科技應用、基本護理學", "本學期使用節數": 0, "驗收狀態": "已驗收"}, {"設備編號": "EQ10", "類別": "復能訓練與輔具", "設備名稱": "生理暨肌力量測訓練紀錄系統", "數量": 1, "場域": "4F 高齡友善體適能區", "預估經費元": 198000, "對應課程": "高齡活動設計與應用、科技與健康照護", "本學期使用節數": 4, "驗收狀態": "已驗收"}, {"設備編號": "EQ11", "類別": "復能訓練與輔具", "設備名稱": "7 站式智慧銀髮體適能系統", "數量": 1, "場域": "4F 高齡友善體適能區", "預估經費元": 460000, "對應課程": "高齡活動設計與應用、科技與健康照護", "本學期使用節數": 2, "驗收狀態": "已驗收"}, {"設備編號": "EQ12", "類別": "復能訓練與輔具", "設備名稱": "吞嚥音頻共振回饋分析系統", "數量": 1, "場域": "5F 智慧長照機構示範教室", "預估經費元": 198000, "對應課程": "智慧輔具與 AI 輔助科技應用", "本學期使用節數": 4, "驗收狀態": "已驗收"}, {"設備編號": "EQ13", "類別": "復能訓練與輔具", "設備名稱": "iKneego 智能運動輔助機器人", "數量": 3, "場域": "4F 高齡友善體適能區", "預估經費元": 3075000, "對應課程": "智慧輔具與 AI 輔助科技應用、高齡活動設計與應用", "本學期使用節數": 16, "驗收狀態": "已驗收"}, {"設備編號": "EQ14", "類別": "復能訓練與輔具", "設備名稱": "Exia 外骨骼機器人", "數量": 2, "場域": "4F 高齡友善體適能區", "預估經費元": 1440000, "對應課程": "智慧輔具與 AI 輔助科技應用", "本學期使用節數": 5, "驗收狀態": "已驗收"}, {"設備編號": "EQ15", "類別": "復能訓練與輔具", "設備名稱": "BestShape Go 代步／助行器", "數量": 2, "場域": "4F 高齡友善體適能區", "預估經費元": 400000, "對應課程": "高齡活動設計與應用、科技與健康照護", "本學期使用節數": 4, "驗收狀態": "已驗收"}, {"設備編號": "EQ16", "類別": "復能訓練與輔具", "設備名稱": "iAR KEAS 擴增實境訓練", "數量": 1, "場域": "擴增實境教學區", "預估經費元": 400000, "對應課程": "生成式 AI：原理與護理應用、高齡活動設計與應用", "本學期使用節數": 4, "驗收狀態": "已驗收"}, {"設備編號": "EQ17", "類別": "復能訓練與輔具", "設備名稱": "iAR LoveIn 認知復能", "數量": 1, "場域": "擴增實境教學區", "預估經費元": 400000, "對應課程": "高齡活動設計與應用、長期照護、失智照護", "本學期使用節數": 5, "驗收狀態": "已驗收"}, {"設備編號": "EQ18", "類別": "AI 與數位教學", "設備名稱": "AI 陪伴機器人（日照型）", "數量": 1, "場域": "5F 智慧長照機構示範教室", "預估經費元": 165000, "對應課程": "長期照護、失智照護", "本學期使用節數": 4, "驗收狀態": "已驗收"}, {"設備編號": "EQ19", "類別": "AI 與數位教學", "設備名稱": "樂齡症狀／危險因素分析系統", "數量": 1, "場域": "NB105 高齡智慧自立生活示範屋", "預估經費元": 138000, "對應課程": "智慧科技於護理應用、長期照護、失智照護", "本學期使用節數": 14, "驗收狀態": "已驗收"}, {"設備編號": "EQ20", "類別": "AI 與數位教學", "設備名稱": "移動式電腦教學系統", "數量": 1, "場域": "NB104 智慧病房示範教室", "預估經費元": 230000, "對應課程": "基本護理學、內外科護理學", "本學期使用節數": 16, "驗收狀態": "已驗收"}, {"設備編號": "EQ21", "類別": "AI 與數位教學", "設備名稱": "AI 虛擬護理師機器人", "數量": 1, "場域": "NB104 智慧病房示範教室", "預估經費元": 1930000, "對應課程": "關懷與溝通、智慧症狀評估與護理、生成式 AI", "本學期使用節數": 2, "驗收狀態": "已驗收"}, {"設備編號": "EQ22", "類別": "AI 與數位教學", "設備名稱": "擬真護理資訊系統（NIS）", "數量": 1, "場域": "NB104 智慧病房示範教室", "預估經費元": 6083000, "對應課程": "生成式 AI：原理與護理應用、基本護理學、內外科護理學", "本學期使用節數": 5, "驗收狀態": "已驗收"}, {"設備編號": "EQ23", "類別": "AI 與數位教學", "設備名稱": "視訊系統組", "數量": 1, "場域": "資訊基礎建設", "預估經費元": null, "對應課程": "跨校遠距教學", "本學期使用節數": null, "驗收狀態": "已驗收"}, {"設備編號": "EQ24", "類別": "AI 與數位教學", "設備名稱": "AI 語音護理紀錄 CDSS", "數量": 1, "場域": "NB104 智慧病房示範教室", "預估經費元": 1410000, "對應課程": "智慧科技於護理應用、內外科護理學", "本學期使用節數": 0, "驗收狀態": "已驗收"}, {"設備編號": "EQ25", "類別": "AI 與數位教學", "設備名稱": "VPN 遠端電腦連線平台", "數量": 1, "場域": "資訊基礎建設", "預估經費元": null, "對應課程": "跨校遠距教學", "本學期使用節數": null, "驗收狀態": "已驗收"}, {"設備編號": "EQ26", "類別": "感測管理與環控", "設備名稱": "伺服器", "數量": 1, "場域": "資訊基礎建設", "預估經費元": null, "對應課程": "所有 AI 軟體與 IoT 設備", "本學期使用節數": null, "驗收狀態": "已驗收"}, {"設備編號": "EQ27", "類別": "感測管理與環控", "設備名稱": "智能磅秤", "數量": 5, "場域": "NB104 智慧病房示範教室", "預估經費元": 130000, "對應課程": "基本護理學、內外科護理學", "本學期使用節數": 12, "驗收狀態": "已驗收"}, {"設備編號": "EQ28", "類別": "感測管理與環控", "設備名稱": "BestShape VS AI 生理感測", "數量": 3, "場域": "跨場域（NB104＋5F）", "預估經費元": 180000, "對應課程": "內外科護理學、基本護理學、智慧科技於護理應用", "本學期使用節數": 14, "驗收狀態": "已驗收"}, {"設備編號": "EQ29", "類別": "感測管理與環控", "設備名稱": "BestShape Care AI 動作感測", "數量": 3, "場域": "跨場域（NB104＋5F）", "預估經費元": 117000, "對應課程": "內外科護理學、長期照護、失智照護", "本學期使用節數": 6, "驗收狀態": "已驗收"}, {"設備編號": "EQ30", "類別": "感測管理與環控", "設備名稱": "BestShape 生理／動作平台", "數量": 1, "場域": "NB104 智慧病房示範教室", "預估經費元": 85000, "對應課程": "內外科護理學", "本學期使用節數": 5, "驗收狀態": "已驗收"}, {"設備編號": "EQ31", "類別": "感測管理與環控", "設備名稱": "智慧居家環控與智慧手環", "數量": 1, "場域": "NB105 高齡智慧自立生活示範屋", "預估經費元": 450000, "對應課程": "智慧科技於護理應用、長期照護", "本學期使用節數": 0, "驗收狀態": "已驗收"}, {"設備編號": "EQ32", "類別": "感測管理與環控", "設備名稱": "醫療設備定位點班系統", "數量": 1, "場域": "NB104 智慧病房示範教室", "預估經費元": 690000, "對應課程": "智慧輔具與 AI 輔助科技應用", "本學期使用節數": 0, "驗收狀態": "已驗收"}], "usage": [{"月份": "2026-08", "場域": "NB104 智慧病房示範教室", "用途類別": "計畫課程", "使用人次": 27, "使用時數": 13}, {"月份": "2026-08", "場域": "NB104 智慧病房示範教室", "用途類別": "校內非計畫課程", "使用人次": 6, "使用時數": 3}, {"月份": "2026-08", "場域": "NB104 智慧病房示範教室", "用途類別": "校外單位（含夥伴學校）", "使用人次": 5, "使用時數": 3}, {"月份": "2026-08", "場域": "NB105 高齡智慧自立生活示範屋", "用途類別": "計畫課程", "使用人次": 9, "使用時數": 5}, {"月份": "2026-08", "場域": "NB105 高齡智慧自立生活示範屋", "用途類別": "校內非計畫課程", "使用人次": 3, "使用時數": 2}, {"月份": "2026-08", "場域": "NB105 高齡智慧自立生活示範屋", "用途類別": "校外單位（含夥伴學校）", "使用人次": 2, "使用時數": 1}, {"月份": "2026-08", "場域": "4F 高齡友善體適能區", "用途類別": "計畫課程", "使用人次": 18, "使用時數": 7}, {"月份": "2026-08", "場域": "4F 高齡友善體適能區", "用途類別": "校內非計畫課程", "使用人次": 5, "使用時數": 2}, {"月份": "2026-08", "場域": "4F 高齡友善體適能區", "用途類別": "校外單位（含夥伴學校）", "使用人次": 4, "使用時數": 2}, {"月份": "2026-08", "場域": "5F 智慧長照機構示範教室", "用途類別": "計畫課程", "使用人次": 17, "使用時數": 9}, {"月份": "2026-08", "場域": "5F 智慧長照機構示範教室", "用途類別": "校內非計畫課程", "使用人次": 4, "使用時數": 2}, {"月份": "2026-08", "場域": "5F 智慧長照機構示範教室", "用途類別": "校外單位（含夥伴學校）", "使用人次": 4, "使用時數": 2}, {"月份": "2026-08", "場域": "擴增實境教學區", "用途類別": "計畫課程", "使用人次": 5, "使用時數": 3}, {"月份": "2026-08", "場域": "擴增實境教學區", "用途類別": "校內非計畫課程", "使用人次": 2, "使用時數": 1}, {"月份": "2026-08", "場域": "擴增實境教學區", "用途類別": "校外單位（含夥伴學校）", "使用人次": 2, "使用時數": 1}, {"月份": "2026-09", "場域": "NB104 智慧病房示範教室", "用途類別": "計畫課程", "使用人次": 65, "使用時數": 27}, {"月份": "2026-09", "場域": "NB104 智慧病房示範教室", "用途類別": "校內非計畫課程", "使用人次": 26, "使用時數": 12}, {"月份": "2026-09", "場域": "NB104 智慧病房示範教室", "用途類別": "校外單位（含夥伴學校）", "使用人次": 14, "使用時數": 7}, {"月份": "2026-09", "場域": "NB105 高齡智慧自立生活示範屋", "用途類別": "計畫課程", "使用人次": 22, "使用時數": 8}, {"月份": "2026-09", "場域": "NB105 高齡智慧自立生活示範屋", "用途類別": "校內非計畫課程", "使用人次": 10, "使用時數": 4}, {"月份": "2026-09", "場域": "NB105 高齡智慧自立生活示範屋", "用途類別": "校外單位（含夥伴學校）", "使用人次": 7, "使用時數": 2}, {"月份": "2026-09", "場域": "4F 高齡友善體適能區", "用途類別": "計畫課程", "使用人次": 31, "使用時數": 15}, {"月份": "2026-09", "場域": "4F 高齡友善體適能區", "用途類別": "校內非計畫課程", "使用人次": 11, "使用時數": 6}, {"月份": "2026-09", "場域": "4F 高齡友善體適能區", "用途類別": "校外單位（含夥伴學校）", "使用人次": 7, "使用時數": 3}, {"月份": "2026-09", "場域": "5F 智慧長照機構示範教室", "用途類別": "計畫課程", "使用人次": 57, "使用時數": 28}, {"月份": "2026-09", "場域": "5F 智慧長照機構示範教室", "用途類別": "校內非計畫課程", "使用人次": 17, "使用時數": 9}, {"月份": "2026-09", "場域": "5F 智慧長照機構示範教室", "用途類別": "校外單位（含夥伴學校）", "使用人次": 8, "使用時數": 4}, {"月份": "2026-09", "場域": "擴增實境教學區", "用途類別": "計畫課程", "使用人次": 18, "使用時數": 8}, {"月份": "2026-09", "場域": "擴增實境教學區", "用途類別": "校內非計畫課程", "使用人次": 8, "使用時數": 3}, {"月份": "2026-09", "場域": "擴增實境教學區", "用途類別": "校外單位（含夥伴學校）", "使用人次": 5, "使用時數": 3}, {"月份": "2026-10", "場域": "NB104 智慧病房示範教室", "用途類別": "計畫課程", "使用人次": 103, "使用時數": 39}, {"月份": "2026-10", "場域": "NB104 智慧病房示範教室", "用途類別": "校內非計畫課程", "使用人次": 36, "使用時數": 15}, {"月份": "2026-10", "場域": "NB104 智慧病房示範教室", "用途類別": "校外單位（含夥伴學校）", "使用人次": 25, "使用時數": 12}, {"月份": "2026-10", "場域": "NB105 高齡智慧自立生活示範屋", "用途類別": "計畫課程", "使用人次": 37, "使用時數": 14}, {"月份": "2026-10", "場域": "NB105 高齡智慧自立生活示範屋", "用途類別": "校內非計畫課程", "使用人次": 13, "使用時數": 6}, {"月份": "2026-10", "場域": "NB105 高齡智慧自立生活示範屋", "用途類別": "校外單位（含夥伴學校）", "使用人次": 6, "使用時數": 3}, {"月份": "2026-10", "場域": "4F 高齡友善體適能區", "用途類別": "計畫課程", "使用人次": 39, "使用時數": 18}, {"月份": "2026-10", "場域": "4F 高齡友善體適能區", "用途類別": "校內非計畫課程", "使用人次": 22, "使用時數": 10}, {"月份": "2026-10", "場域": "4F 高齡友善體適能區", "用途類別": "校外單位（含夥伴學校）", "使用人次": 15, "使用時數": 6}, {"月份": "2026-10", "場域": "5F 智慧長照機構示範教室", "用途類別": "計畫課程", "使用人次": 63, "使用時數": 30}, {"月份": "2026-10", "場域": "5F 智慧長照機構示範教室", "用途類別": "校內非計畫課程", "使用人次": 17, "使用時數": 9}, {"月份": "2026-10", "場域": "5F 智慧長照機構示範教室", "用途類別": "校外單位（含夥伴學校）", "使用人次": 13, "使用時數": 5}, {"月份": "2026-10", "場域": "擴增實境教學區", "用途類別": "計畫課程", "使用人次": 30, "使用時數": 17}, {"月份": "2026-10", "場域": "擴增實境教學區", "用途類別": "校內非計畫課程", "使用人次": 9, "使用時數": 3}, {"月份": "2026-10", "場域": "擴增實境教學區", "用途類別": "校外單位（含夥伴學校）", "使用人次": 5, "使用時數": 2}, {"月份": "2026-11", "場域": "NB104 智慧病房示範教室", "用途類別": "計畫課程", "使用人次": 66, "使用時數": 36}, {"月份": "2026-11", "場域": "NB104 智慧病房示範教室", "用途類別": "校內非計畫課程", "使用人次": 38, "使用時數": 16}, {"月份": "2026-11", "場域": "NB104 智慧病房示範教室", "用途類別": "校外單位（含夥伴學校）", "使用人次": 20, "使用時數": 9}, {"月份": "2026-11", "場域": "NB105 高齡智慧自立生活示範屋", "用途類別": "計畫課程", "使用人次": 28, "使用時數": 11}, {"月份": "2026-11", "場域": "NB105 高齡智慧自立生活示範屋", "用途類別": "校內非計畫課程", "使用人次": 13, "使用時數": 6}, {"月份": "2026-11", "場域": "NB105 高齡智慧自立生活示範屋", "用途類別": "校外單位（含夥伴學校）", "使用人次": 8, "使用時數": 4}, {"月份": "2026-11", "場域": "4F 高齡友善體適能區", "用途類別": "計畫課程", "使用人次": 54, "使用時數": 31}, {"月份": "2026-11", "場域": "4F 高齡友善體適能區", "用途類別": "校內非計畫課程", "使用人次": 15, "使用時數": 7}, {"月份": "2026-11", "場域": "4F 高齡友善體適能區", "用途類別": "校外單位（含夥伴學校）", "使用人次": 18, "使用時數": 10}, {"月份": "2026-11", "場域": "5F 智慧長照機構示範教室", "用途類別": "計畫課程", "使用人次": 84, "使用時數": 49}, {"月份": "2026-11", "場域": "5F 智慧長照機構示範教室", "用途類別": "校內非計畫課程", "使用人次": 27, "使用時數": 11}, {"月份": "2026-11", "場域": "5F 智慧長照機構示範教室", "用途類別": "校外單位（含夥伴學校）", "使用人次": 16, "使用時數": 6}, {"月份": "2026-11", "場域": "擴增實境教學區", "用途類別": "計畫課程", "使用人次": 24, "使用時數": 12}, {"月份": "2026-11", "場域": "擴增實境教學區", "用途類別": "校內非計畫課程", "使用人次": 7, "使用時數": 3}, {"月份": "2026-11", "場域": "擴增實境教學區", "用途類別": "校外單位（含夥伴學校）", "使用人次": 9, "使用時數": 4}, {"月份": "2026-12", "場域": "NB104 智慧病房示範教室", "用途類別": "計畫課程", "使用人次": 53, "使用時數": 30}, {"月份": "2026-12", "場域": "NB104 智慧病房示範教室", "用途類別": "校內非計畫課程", "使用人次": 21, "使用時數": 12}, {"月份": "2026-12", "場域": "NB104 智慧病房示範教室", "用途類別": "校外單位（含夥伴學校）", "使用人次": 15, "使用時數": 7}, {"月份": "2026-12", "場域": "NB105 高齡智慧自立生活示範屋", "用途類別": "計畫課程", "使用人次": 30, "使用時數": 13}, {"月份": "2026-12", "場域": "NB105 高齡智慧自立生活示範屋", "用途類別": "校內非計畫課程", "使用人次": 9, "使用時數": 4}, {"月份": "2026-12", "場域": "NB105 高齡智慧自立生活示範屋", "用途類別": "校外單位（含夥伴學校）", "使用人次": 5, "使用時數": 3}, {"月份": "2026-12", "場域": "4F 高齡友善體適能區", "用途類別": "計畫課程", "使用人次": 33, "使用時數": 15}, {"月份": "2026-12", "場域": "4F 高齡友善體適能區", "用途類別": "校內非計畫課程", "使用人次": 17, "使用時數": 8}, {"月份": "2026-12", "場域": "4F 高齡友善體適能區", "用途類別": "校外單位（含夥伴學校）", "使用人次": 13, "使用時數": 5}, {"月份": "2026-12", "場域": "5F 智慧長照機構示範教室", "用途類別": "計畫課程", "使用人次": 35, "使用時數": 15}, {"月份": "2026-12", "場域": "5F 智慧長照機構示範教室", "用途類別": "校內非計畫課程", "使用人次": 19, "使用時數": 7}, {"月份": "2026-12", "場域": "5F 智慧長照機構示範教室", "用途類別": "校外單位（含夥伴學校）", "使用人次": 11, "使用時數": 4}, {"月份": "2026-12", "場域": "擴增實境教學區", "用途類別": "計畫課程", "使用人次": 23, "使用時數": 12}, {"月份": "2026-12", "場域": "擴增實境教學區", "用途類別": "校內非計畫課程", "使用人次": 9, "使用時數": 5}, {"月份": "2026-12", "場域": "擴增實境教學區", "用途類別": "校外單位（含夥伴學校）", "使用人次": 6, "使用時數": 3}], "industry": [{"起始日": "2025-10-01", "合作單位": "禾雅居家長照機構", "計畫名稱": "長期照顧相關人才培訓認證課程", "金額元": 220000, "列計歸屬": "企業委託服務"}, {"起始日": "2025-12-05", "合作單位": "國民健康署", "計畫名稱": "高齡健康數位學習課程推廣計畫", "金額元": 4700000, "列計歸屬": "產學合作（直接相關）"}, {"起始日": "2026-03-27", "合作單位": "國民健康署", "計畫名稱": "長者內在能力檢測教育訓練計畫", "金額元": 1893413, "列計歸屬": "產學合作（直接相關）"}, {"起始日": "2026-04-01", "合作單位": "中華照護協會", "計畫名稱": "長期照顧服務產業人才培訓與管理實踐計畫", "金額元": 550000, "列計歸屬": "企業委託服務"}, {"起始日": "2026-06-01", "合作單位": "禾雅居家長照機構", "計畫名稱": "長期照顧服務暨護理產業人才培訓與管理實踐計畫", "金額元": 1000000, "列計歸屬": "產學合作（直接相關）"}, {"起始日": "2026-10-01", "合作單位": "勞動部", "計畫名稱": "照顧服務員術科檢定測試", "金額元": 37370, "列計歸屬": "產學合作（直接相關）"}], "tracking": [], "talent": [{"指標": "OSCE 場次", "學年": 105, "數值": 4, "單位": "場", "資料狀態": "實際"}, {"指標": "OSCE 學生數", "學年": 105, "數值": 1124, "單位": "人", "資料狀態": "實際"}, {"指標": "OSCE 通過率（首次）", "學年": 105, "數值": 91.43, "單位": "%", "資料狀態": "實際"}, {"指標": "OSCE 通過率（最終）", "學年": 105, "數值": 93.66, "單位": "%", "資料狀態": "實際"}, {"指標": "OSCE 場次", "學年": 106, "數值": 5, "單位": "場", "資料狀態": "實際"}, {"指標": "OSCE 學生數", "學年": 106, "數值": 1784, "單位": "人", "資料狀態": "實際"}, {"指標": "OSCE 通過率（首次）", "學年": 106, "數值": 89.9, "單位": "%", "資料狀態": "實際"}, {"指標": "OSCE 通過率（最終）", "學年": 106, "數值": 98.63, "單位": "%", "資料狀態": "實際"}, {"指標": "OSCE 場次", "學年": 107, "數值": 6, "單位": "場", "資料狀態": "實際"}, {"指標": "OSCE 學生數", "學年": 107, "數值": 1956, "單位": "人", "資料狀態": "實際"}, {"指標": "OSCE 通過率（首次）", "學年": 107, "數值": 94.77, "單位": "%", "資料狀態": "實際"}, {"指標": "OSCE 通過率（最終）", "學年": 107, "數值": 96.35, "單位": "%", "資料狀態": "實際"}, {"指標": "OSCE 場次", "學年": 108, "數值": 9, "單位": "場", "資料狀態": "實際"}, {"指標": "OSCE 學生數", "學年": 108, "數值": 1483, "單位": "人", "資料狀態": "實際"}, {"指標": "OSCE 通過率（首次）", "學年": 108, "數值": 63.83, "單位": "%", "資料狀態": "實際"}, {"指標": "OSCE 通過率（最終）", "學年": 108, "數值": 96.57, "單位": "%", "資料狀態": "實際"}, {"指標": "OSCE 場次", "學年": 109, "數值": 7, "單位": "場", "資料狀態": "實際"}, {"指標": "OSCE 學生數", "學年": 109, "數值": 1238, "單位": "人", "資料狀態": "實際"}, {"指標": "OSCE 通過率（首次）", "學年": 109, "數值": 79.17, "單位": "%", "資料狀態": "實際"}, {"指標": "OSCE 通過率（最終）", "學年": 109, "數值": 98.03, "單位": "%", "資料狀態": "實際"}, {"指標": "OSCE 場次", "學年": 110, "數值": 5, "單位": "場", "資料狀態": "實際"}, {"指標": "OSCE 學生數", "學年": 110, "數值": 891, "單位": "人", "資料狀態": "實際"}, {"指標": "OSCE 通過率（首次）", "學年": 110, "數值": 95.0, "單位": "%", "資料狀態": "實際"}, {"指標": "OSCE 通過率（最終）", "學年": 110, "數值": 100.0, "單位": "%", "資料狀態": "實際"}, {"指標": "OSCE 場次", "學年": 111, "數值": 5, "單位": "場", "資料狀態": "實際"}, {"指標": "OSCE 學生數", "學年": 111, "數值": 1032, "單位": "人", "資料狀態": "實際"}, {"指標": "OSCE 通過率（首次）", "學年": 111, "數值": 64.0, "單位": "%", "資料狀態": "實際"}, {"指標": "OSCE 通過率（最終）", "學年": 111, "數值": 98.72, "單位": "%", "資料狀態": "實際"}, {"指標": "OSCE 場次", "學年": 112, "數值": 4, "單位": "場", "資料狀態": "實際"}, {"指標": "OSCE 學生數", "學年": 112, "數值": 796, "單位": "人", "資料狀態": "實際"}, {"指標": "OSCE 通過率（首次）", "學年": 112, "數值": 90.63, "單位": "%", "資料狀態": "實際"}, {"指標": "OSCE 通過率（最終）", "學年": 112, "數值": 97.81, "單位": "%", "資料狀態": "實際"}, {"指標": "OSCE 場次", "學年": 113, "數值": 5, "單位": "場", "資料狀態": "實際"}, {"指標": "OSCE 學生數", "學年": 113, "數值": 730, "單位": "人", "資料狀態": "實際"}, {"指標": "OSCE 通過率（首次）", "學年": 113, "數值": 80.77, "單位": "%", "資料狀態": "實際"}, {"指標": "OSCE 通過率（最終）", "學年": 113, "數值": 96.41, "單位": "%", "資料狀態": "實際"}, {"指標": "OSCE 場次", "學年": 114, "數值": 4, "單位": "場", "資料狀態": "實際"}, {"指標": "OSCE 學生數", "學年": 114, "數值": 748, "單位": "人", "資料狀態": "實際"}, {"指標": "OSCE 通過率（首次）", "學年": 114, "數值": 80.95, "單位": "%", "資料狀態": "實際"}, {"指標": "OSCE 通過率（最終）", "學年": 114, "數值": 97.7, "單位": "%", "資料狀態": "實際"}, {"指標": "情境教學使用人次", "學年": 111, "數值": 3875, "單位": "人次", "資料狀態": "實際"}, {"指標": "情境教學使用人次", "學年": 112, "數值": 5010, "單位": "人次", "資料狀態": "實際"}, {"指標": "情境教學使用人次", "學年": 113, "數值": 3650, "單位": "人次", "資料狀態": "實際"}, {"指標": "情境教學使用人次", "學年": 114, "數值": 3500, "單位": "人次", "資料狀態": "實際"}, {"指標": "VR 教學使用人次", "學年": 111, "數值": 1098, "單位": "人次", "資料狀態": "實際"}, {"指標": "VR 教學使用人次", "學年": 112, "數值": 1420, "單位": "人次", "資料狀態": "實際"}, {"指標": "VR 教學使用人次", "學年": 113, "數值": 1300, "單位": "人次", "資料狀態": "實際"}, {"指標": "VR 教學使用人次", "學年": 114, "數值": 1175, "單位": "人次", "資料狀態": "實際"}, {"指標": "AI 素養課程修課人數", "學年": 115, "數值": 432, "單位": "人", "資料狀態": "示意"}, {"指標": "微學程選修人數", "學年": 115, "數值": 0, "單位": "人", "資料狀態": "示意"}, {"指標": "學生智慧設備操作覆蓋率", "學年": 115, "數值": 68, "單位": "%", "資料狀態": "示意"}, {"指標": "AI 輸出覆核正確率", "學年": 115, "數值": 82, "單位": "%", "資料狀態": "示意"}, {"指標": "CARE Learning Hub 使用人次", "學年": 115, "數值": 1460, "單位": "人次", "資料狀態": "示意"}, {"指標": "CARE Learning Hub 上架資源", "學年": 115, "數值": 14, "單位": "項", "資料狀態": "示意"}]};
+addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.Y').forEach((e) => { e.textContent = Y; });
+  document.querySelectorAll('.O0').forEach((e) => { e.textContent = OTH[0]; }); document.querySelectorAll('.O1').forEach((e) => { e.textContent = OTH[1]; });
+  const fs = document.getElementById('fund-span'); if (fs) fs.textContent = Y === 115 ? '114、115 年度及兩年合計' : '114～' + Y + ' 各年度及累計';
+  const sel = document.getElementById('yr-sel'); if (!sel) return;
+  YEARS.forEach((y) => sel.add(new Option(y + ' 年度', y, y === Y, y === Y)));
+  sel.addEventListener('change', () => { const u = new URL(location.href); u.searchParams.set('y', sel.value); location.href = u.toString(); });
+});
+if (Y !== SNAP_Y) D.kpi.forEach((r) => { if (r.資料狀態 === '實際') r.資料狀態 = '待更新'; });
+const $ = (s) => document.querySelector(s);
+const fmt = (v) => v == null ? '—' : Number(v).toLocaleString('zh-TW');
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const k in attrs) { if (k === 'class') e.className = attrs[k]; else e.setAttribute(k, attrs[k]); } kids.flat().forEach((c) => c != null && e.append(c instanceof Node ? c : String(c))); return e; };
+// 對外顯示的狀態名稱
+const L = { 達標: '已達成', 推進中: '接近達成', 落後: '持續推動', 未填: '持續推動', 不適用: Y < 117 ? (Y + 1) + ' 年起計' : '本年度不列計' };
+const pillCls = { '已達成':'ok','接近達成':'warn','持續推動':'bad','116 年起計':'na','117 年起計':'na','118 年起計':'na','本年度不列計':'na','達標':'ok','推進中':'warn','落後':'bad','未填':'bad','不適用':'na','綠燈':'ok','黃燈':'warn','紅燈':'bad','待交貨':'warn','已驗收':'ok','基礎建設':'na','已完成':'ok','處理中':'warn','待處理':'bad' };
+const pill = (t) => el('span', { class: 'pill ' + (pillCls[t] || 'na') }, t);
+
+// ── 計算 ──
+// score／has／S 做成可重算：同事填報表單的即時 KPI 抓到後會覆寫實際值再重算
+const score = [], has = [], S = {};
+const calcScore = () => { const sc = D.kpi.map((r) => { const t = +TG(r) || 0, a = AC(r) == null ? null : +AC(r); let rate = null, light = '不適用';
+  if (t > 0) { if (a == null) light = '未填'; else { rate = Math.round(a / t * 1000) / 10; light = rate >= 100 ? '達標' : rate >= 70 ? '推進中' : '落後'; } }
+  return { ...r, 達成率: rate, 燈號: light }; });
+  score.splice(0, score.length, ...sc); has.splice(0, has.length, ...sc.filter((r) => +TG(r) > 0));
+  Object.assign(S, { n: has.length, hit: has.filter((r) => r.燈號 === '達標').length, mid: has.filter((r) => r.燈號 === '推進中').length,
+    low: has.filter((r) => ['落後','未填'].includes(r.燈號)).length, sam: has.filter((r) => r.資料狀態 === '示意').length });
+  S.pct = Math.round(S.hit / S.n * 100); drawExtra(); };
+// 超前成果：115 計畫書無目標，但中心已有實際成果（不列入達成率分母）
+function drawExtra() { const el = document.getElementById('c-extra'); if (!el) return; el.textContent = '';
+  const xs = D.kpi.filter((r) => !(+TG(r) > 0) && AC(r) != null && +AC(r) > 0); if (!xs.length) return;
+  const h = document.createElement('div'); h.style.fontWeight = '700'; h.textContent = `✨ 超前成果（${Y} 無目標、不列入達成率）`; el.appendChild(h);
+  xs.forEach((r) => { const d = document.createElement('div'); d.textContent = '・' + r.指標 + '：' + (+AC(r)).toLocaleString() + ' ' + r.單位; el.appendChild(d); }); }
+calcScore();
+// 套用即時 KPI：覆寫 115 實際值、改標「實際」，再重算並重畫
+const MANUAL = new Set();   // 《人工填報KPI》已確認的項目優先，其他來源不覆蓋
+const applyKpi = (o) => { if (!o) return; (o._manual || []).forEach((k) => MANUAL.add(k)); Object.entries(o).forEach(([k, v]) => { if (MANUAL.has(k) && !(o._manual || []).includes(k)) return; const r = D.kpi.find((x) => x.編號 === k); if (r && v != null && (+TG(r) > 0 || +v > 0)) { r['實際' + Y] = v; r.資料狀態 = '實際'; } });
+  calcScore(); if (typeof drawKpiTable === 'function') drawKpiTable(); if (typeof current !== 'undefined') drawPanel(current); if (typeof reOverview === 'function') reOverview(); };
+const FACETS = ['課程教材創新','智慧照護教學場域優化','師資與專業人才培訓','產官學研合作成果擴散'];
+const inSum = (k) => D.industry.filter((r) => r.列計歸屬 === k).reduce((s, r) => s + r.金額元, 0);
+const IN = { all: D.industry.reduce((s, r) => s + r.金額元, 0), direct: inSum('產學合作（直接相關）'), ent: inSum('企業委託服務'),
+  nDirect: D.industry.filter((r) => r.列計歸屬 === '產學合作（直接相關）').length };
+const eqLight = (r) => r.驗收狀態 === '待交貨' ? '待交貨' : r.本學期使用節數 == null ? '基礎建設' : r.本學期使用節數 >= 6 ? '綠燈' : r.本學期使用節數 >= 3 ? '黃燈' : '紅燈';
+const months = [...new Set(D.usage.map((r) => r.月份))].sort();
+const USE = months.map((m) => { const rs = D.usage.filter((r) => r.月份 === m); const s = (u, k) => rs.filter((r) => r.用途類別 === u).reduce((a, r) => a + r[k], 0);
+  return { m, a: s('計畫課程','使用人次'), b: s('校內非計畫課程','使用人次'), c: s('校外單位（含夥伴學校）','使用人次'),
+    h: rs.reduce((a, r) => a + r.使用時數, 0), sh: s('校內非計畫課程','使用時數') + s('校外單位（含夥伴學校）','使用時數') }; });
+const share = { ppl: USE.reduce((a, r) => a + r.b + r.c, 0), hrs: USE.reduce((a, r) => a + r.sh, 0) };
+const T = (name) => D.talent.find((r) => r.指標 === name);
+// 2026-12-14：OSCE、情境教學、VR 即時讀臨技中心《彙整表》（公開統計 ?page=talent）；讀不到時用內建數字
+fetch('https://script.google.com/macros/s/AKfycbxoueIMxx651UTUY91CgijXqQJG4DbMQ0vYxi4rdh_cvGiiDrKXrmLu0kSOPUv0HxntJA/exec?page=talent' + YQ).then((r) => r.json()).then((j) => new Promise((ok) => (document.readyState !== 'loading' ? setTimeout(() => ok(j)) : addEventListener('DOMContentLoaded', () => setTimeout(() => ok(j)))))).then((j) => { if (!j || !j.osce || !j.osce.length) return;
+  const os = j.osce.filter((o) => o.p1 != null).slice(-10), sc = (j.scene || []).slice(-4), vr = (j.vr || []).slice(-4);
+  const keep = D.talent.filter((r) => !r.指標.startsWith('OSCE') && r.指標 !== '情境教學使用人次' && r.指標 !== 'VR 教學使用人次');
+  os.forEach((o) => keep.push({ 指標: 'OSCE 場次', 學年: o.y, 數值: o.s }, { 指標: 'OSCE 學生數', 學年: o.y, 數值: o.n }, { 指標: 'OSCE 通過率（首次）', 學年: o.y, 數值: o.p1 }, { 指標: 'OSCE 通過率（最終）', 學年: o.y, 數值: o.p2 }));
+  if (sc.length) sc.forEach((o) => keep.push({ 指標: '情境教學使用人次', 學年: o.y, 數值: o.v })); else keep.push(...D.talent.filter((r) => r.指標 === '情境教學使用人次'));
+  if (vr.length) vr.forEach((o) => keep.push({ 指標: 'VR 教學使用人次', 學年: o.y, 數值: o.v })); else keep.push(...D.talent.filter((r) => r.指標 === 'VR 教學使用人次'));
+  D.talent = keep;
+  if (j.seed && j.seed.people) { OV.seed = j.seed.people; OV.seedN = j.seed.n; reOverview(); }
+  if (j.kpi) applyKpi(j.kpi);
+  const rng = (a) => a.length ? `${a[0].y}–${a[a.length - 1].y} 學年` : '';
+  if (os.length) $('#osce-yrs').textContent = rng(os); if (sc.length) $('#scene-yrs').textContent = rng(sc);
+  if (typeof current !== 'undefined' && current === 'talent') drawPanel('talent'); }).catch(() => {});
+
+
+const GOAL = `✔ 已達 ${Y} 年目標`;   // 卡片達標標籤：對應 KPI 全部達標才顯示
+const tile = (label, val, unit, foot, badge, accent) => el('div', { class: 'tile', style: `--accent:var(${accent || '--c1'})` },
+  el('div', { class: 'lab' }, el('span', {}, label), badge && badge !== GOAL ? el('span', { class: 'badge ' + ({ 實際: 'b-real', 示意: 'b-sample', 部分示意: 'b-mix', [GOAL]: 'b-real' }[badge]) }, badge) : null),
+  el('div', { class: 'val' }, val, unit ? el('small', {}, unit) : null), el('div', { class: 'foot' }, foot), badge === GOAL ? el('div', { class: 'goal' }, el('span', { class: 'badge b-real' }, badge)) : null);
+// 2026-12-14：第 1 頁卡片改接即時資料（經費報表、填報表單）；讀不到時用下面預設值
+const OV = { r12: 95.07, r1: 96.65, r2: 86.56, items: 32, qty: 74, ind: 11820913, indN: 5, indAll: 22132638, indAllN: 7, intl: 102, seed: 395, seedN: 10};
+const hitAll = (...ks) => ks.every((k) => { const r = score.find((x) => x.編號 === k); return r && r.燈號 === '達標'; }) ? GOAL : null;
+const renderOverview = () => $('#tiles').replaceChildren(
+  (() => { const t = tile(`經費執行率（${FUND_SPAN} 年度）`, OV.r12 == null ? '—' : OV.r12 + '%', '', '', null, '--c2'); t.classList.add('tile-mid'); return t; })(),
+  tile('智慧照護設備', String(OV.items), '項', `已完成採購，共 ${OV.qty} 件`, Y === 115 && OV.items >= 32 ? GOAL : null, '--c3'),
+  tile(`產學合作（${Y} 年）`, fmt(OV.indAll == null ? null : Math.round(OV.indAll / 10000)), '萬元', OV.indAll == null ? '讀取中…' : `共 ${OV.indAllN} 件｜納入計畫案 ${OV.indN} 件 ${fmt(Math.round(OV.ind / 10000))} 萬`, hitAll('K24', 'K25'), '--ok'),
+  tile(`AI 賦能種子教師培訓（${Y} 年）`, fmt(OV.seed), '人次', `${Y} 年辦理 ${OV.seedN ?? '—'} 場`, hitAll('K15', 'K16'), '--c4'),
+  tile(`國際交流（${Y} 年）`, fmt(OV.intl), '人次', `${Y} 年國際來賓參訪與師生交流`, hitAll('K31'), '--c2'));
+if (Y !== SNAP_Y) Object.assign(OV, { r12: null, seed: null, seedN: null, intl: null, ind: null, indAll: null });   // 快照是 115 年的，其他年度等即時資料
+renderOverview();
+const reOverview = () => { renderOverview(); if (typeof current !== 'undefined' && current === 'overview' && typeof countUp === 'function') countUp($('#tiles')); };
+fetch('https://script.google.com/macros/s/AKfycbxoueIMxx651UTUY91CgijXqQJG4DbMQ0vYxi4rdh_cvGiiDrKXrmLu0kSOPUv0HxntJA/exec?page=summary' + YQ).then((r) => r.json()).then((j) => {
+  const pl = j && j.totals && j.totals.plan, al = j && j.totals && j.totals.all; if (pl) { OV.ind = pl.amount; OV.indN = pl.n; } if (al) { OV.indAll = al.amount; OV.indAllN = al.n; }
+  if (j && j.kpi && j.kpi.K31 != null) OV.intl = j.kpi.K31;
+  // 即時 KPI（K17–K41 共 15 項）：覆寫 115 實際值、改標「實際」
+  if (j && j.kpi) applyKpi(j.kpi);
+  reOverview(); }).catch(() => {});
+const eqDone = D.equipment.filter((r) => r.驗收狀態 === '已驗收').length;
+// 經費（教育部管考系統填報數據）
+// 經費：公開版只用核定（編列）數與執行率，不含實際支用金額；下方為讀不到報表時的預設值（115/11/10 報表）
+const FIN = { y1: { capB: 25000000, opB: 2000000, capR: 97.18, opR: 89.95, r: 96.65 }, y2: { capB: 5000000, opB: 0, capR: 86.56, opR: 0, r: 86.56 }, yrs: {}, span: ['114', '115'],
+  gov: { b: 35000000, r: 86.92 }, cap: { b: 30000000, r: 95.41 }, self: { b: 10000000 }, all: { b: 45000000, r: 71.46 }, items: 32, qty: 74, updated: '' };
+const gov = D.industry.filter((r) => r.列計歸屬 === '產學合作（直接相關）' && /國民健康署|勞動部/.test(r.合作單位)).reduce((a, r) => a + r.金額元, 0);
+const biz = D.industry.filter((r) => (r.列計歸屬 === '產學合作（直接相關）' && !/國民健康署|勞動部/.test(r.合作單位)) || r.列計歸屬 === '企業委託服務').reduce((a, r) => a + r.金額元, 0);
+const w2 = (v) => Math.round(v / 10000);
+// 2026-12-14：經費改為即時讀「114-117 經費報表」（公開統計 ?page=fund）；讀不到時沿用下方預設值
+const FUND_URL = 'https://script.google.com/macros/s/AKfycbxoueIMxx651UTUY91CgijXqQJG4DbMQ0vYxi4rdh_cvGiiDrKXrmLu0kSOPUv0HxntJA/exec?page=fund' + YQ;
+const renderFundTiles = () => { const up = FIN.updated ? `・資料更新 ${FIN.updated}` : '';
+  $('#tiles-fd').replaceChildren(
+    tile('資本門採購達成率', FIN.cap.r + '%', '', `資本門核定 ${fmt(w2(FIN.cap.b))} 萬`, null, '--c2'),
+    tile('設備採購', String(FIN.items), '項', `共 ${FIN.qty} 件${up}`, null, '--c3'),
+    );
+};
+renderFundTiles();
+fetch(FUND_URL).then((r) => r.json()).then((j) => { const Y = j && j.years, T = Y && Y['總計']; if (!T || !T.gov) return;
+  const yr = (y, o) => { const G = (Y[y] && Y[y].gov) || {}, z = { b: 0, r: 0 };
+    Object.assign(o, { capB: (G.cap || z).b, opB: (G.op || z).b, capR: (G.cap || z).r, opR: (G.op || z).r, r: (G.sub || z).r }); };
+  yr('114', FIN.y1); yr('115', FIN.y2); FIN.span = (j.span || ['114', '115']).filter((y) => Y[y]); FIN.span.forEach((y) => { FIN.yrs[y] = FIN.yrs[y] || {}; yr(y, FIN.yrs[y]); });
+  FIN.gov = T.gov.sub; FIN.cap = T.gov.cap; FIN.self = (T.self && T.self.sub) || FIN.self; FIN.all = T.all || FIN.all; FIN.updated = j.updated || '';
+  if (j.equip && j.equip.items) { FIN.items = j.equip.items; FIN.qty = j.equip.qty; }
+  OV.r1 = FIN.y1.r; OV.r2 = FIN.y2.r; if (j.gov2y && j.gov2y.b) OV.r12 = j.gov2y.r; renderFundTiles(); OV.items = FIN.items; OV.qty = FIN.qty; reOverview();
+  renderFundTiles(); if (typeof current !== 'undefined' && current === 'fund' && typeof countUp === 'function') countUp($('#tiles-fd')); if (typeof current !== 'undefined' && current === 'fund') draw('c-fundgauge'); const d = $('#fund-upd'); if (d && FIN.updated) d.textContent = `經費報表資料更新：${FIN.updated}`;
+  if (typeof current !== 'undefined' && current === 'fund') drawPanel('fund'); }).catch(() => {});
+
+// ── 表格 ──
+const sel = (id, opts, all) => { const s = $(id); s.replaceChildren(new Option(all, ''), ...opts.map((o) => new Option(o))); };
+sel('#f-facet', FACETS, '全部');
+const drawKpiTable = () => { const f = $('#f-facet').value, st = $('#f-state').value, src = $('#f-src').value; const out = []; let last = '';
+  score.filter((r) => (!f || r.構面 === f) && (!st || L[r.燈號] === st) && (!src || r.資料狀態 === src)).forEach((r) => {
+    if (r.構面 !== last) { last = r.構面; out.push(el('tr', { class: 'grp' }, el('td', { colspan: 10 }, r.構面))); }
+    out.push(el('tr', {}, el('td', {}, r.編號), el('td', {}, r.指標, r.資料狀態 === '示意' ? el('span', { class: 'tag' }, '示意') : null), el('td', {}, r.單位),
+      el('td', { class: 'n' }, fmt(TG(r))), el('td', { class: 'n' }, fmt(AC(r))), el('td', { class: 'n' }, r.達成率 == null ? '—' : r.達成率 + '%'),
+      el('td', {}, pill(L[r.燈號])), el('td', { class: 'n' }, fmt(r['目標' + OTH[0]])), el('td', { class: 'n' }, fmt(r['目標' + OTH[1]])), el('td', { class: 'sm' }, Y === 115 || !/年起計|年計/.test(r.說明 || '') ? (r.說明 || '') : '')));
+  }); $('#t-kpi').replaceChildren(...out); };
+['#f-facet', '#f-state', '#f-src'].forEach((i) => $(i).addEventListener('change', drawKpiTable)); drawKpiTable();
+
+// ── 圖表 ──
+const charts = {};
+const C = () => ({ fg: css('--fg'), muted: css('--muted'), line: css('--line'), panel: css('--panel'), panel2: css('--panel2'), c1: css('--c1'), c2: css('--c2'), c3: css('--c3'), c4: css('--c4'), ok: css('--ok'), warn: css('--warn'), bad: css('--bad'), na: css('--na'), sample: css('--sample') });
+const base = (c) => ({ textStyle: { fontFamily: 'Noto Sans TC, Microsoft JhengHei, sans-serif', color: c.fg }, animationDuration: 1400, animationEasing: 'cubicOut', animationDelay: (i) => i * 70, animationDurationUpdate: 800,
+  tooltip: { backgroundColor: c.panel, borderColor: c.line, textStyle: { color: c.fg, fontSize: 12 }, confine: true } });
+const ax = (c, o = {}) => ({ axisLine: { lineStyle: { color: c.line } }, axisTick: { show: false }, axisLabel: { color: c.muted, fontSize: 11 }, splitLine: { lineStyle: { color: c.line, opacity: .6 } }, ...o });
+const lightColor = (c, t) => ({ 達標: c.ok, 推進中: c.warn, 落後: c.bad, 未填: c.bad, 不適用: c.na }[t]);
+const gauge = (c, v, max, unit, color, name) => ({ ...base(c), series: [{ type: 'gauge', min: 0, max, startAngle: 210, endAngle: -30, radius: '92%', center: ['50%', '58%'],
+  progress: { show: true, width: 14, itemStyle: { color } }, axisLine: { lineStyle: { width: 14, color: [[1, c.panel2]] } }, pointer: { show: false }, axisTick: { show: false }, splitLine: { show: false },
+  axisLabel: { show: false }, anchor: { show: false }, title: { show: true, offsetCenter: [0, '38%'], color: c.muted, fontSize: 12 },
+  detail: { valueAnimation: true, offsetCenter: [0, '0%'], fontSize: 30, fontWeight: 700, fontFamily: 'JetBrains Mono, monospace', color: c.fg, formatter: (x) => fmt(x) + unit },
+  data: [{ value: v, name }] }] });
+
+const BUILD = {
+  'c-gauge': (c) => gauge(c, S.pct, 100, '%', c.c1, `${S.hit} ／ ${S.n} 項達標`),
+  'c-radar': (c) => { const FS = FACETS.filter((f) => has.some((r) => r.構面 === f));   // 只畫 115 年有目標的構面
+    const v = FS.map((f) => { const h = has.filter((r) => r.構面 === f); return Math.round(h.filter((r) => r.燈號 === '達標').length / h.length * 100); });
+    const SHORT = { '課程教材創新': '課程教材創新', '智慧照護教學場域優化': '場域優化', '師資與專業人才培訓': '師資培訓', '產官學研合作成果擴散': '產學成果擴散' };
+    return { ...base(c), tooltip: { ...base(c).tooltip, confine: true, formatter: () => FS.map((f, i) => { const h = has.filter((r) => r.構面 === f), ok = h.filter((r) => r.燈號 === '達標'), no = h.filter((r) => r.燈號 !== '達標');
+        return '<b>' + SHORT[f] + '：' + ok.length + '／' + h.length + ' 項（' + v[i] + '%）</b><div style="font-size:12px;line-height:1.6">已達成：' + ok.map((r) => r.編號).reduce((t, k, j) => t + (j ? (j % 9 ? '、' : '、<br>　　　　') : '') + k, '')
+          + (no.length ? '<br>未達成：' + no.map((r) => r.編號 + ' ' + r.指標 + ' ' + (AC(r) ?? 0) + '／' + TG(r)).join('<br>　　　　') : '') + '</div>'; }).join('<div style="height:6px"></div>') }, radar: { indicator: FS.map((f, i) => ({ name: SHORT[f] + '\n{v|' + v[i] + '%}', max: 100 })), nameGap: 22, radius: '54%', center: ['48%', '64%'],
+      axisName: { color: c.fg, fontSize: 15, fontWeight: 700, lineHeight: 22, rich: { v: { fontSize: 18, fontWeight: 800, color: c.c1, lineHeight: 24 } } }, splitLine: { lineStyle: { color: c.line } }, splitArea: { areaStyle: { color: ['transparent'] } }, axisLine: { lineStyle: { color: c.line } } },
+      series: [{ type: 'radar', data: [{ value: v, name: '達標比例 %', areaStyle: { color: c.c1, opacity: .25 }, lineStyle: { color: c.c1, width: 2 }, itemStyle: { color: c.c1 }, label: { show: false } }] }] }; },
+  'c-fundgauge': (c) => { const b1 = FIN.y1.capB + FIN.y1.opB, b2 = FIN.y2.capB + FIN.y2.opB;
+    // 2026-12-15 年度切換：114 年起到所選年度各一個，再加一個累計（最右、最大）
+    const yrs = FIN.span.map((y) => y === '114' ? FIN.y1 : y === '115' ? FIN.y2 : FIN.yrs[y]), cols = [c.ok, c.c1, c.c2, c.c3];
+    const G = [...FIN.span.map((y, i) => [y + ' 年度', yrs[i].r, yrs[i].capB + yrs[i].opB, cols[i % 4]]), [FUND_SPAN + (FIN.span.length > 2 ? ' 累計' : ' 合計'), OV.r12, yrs.reduce((a, o) => a + o.capB + o.opB, 0), c.c4]];
+    const last = G.length - 1, small = G.length > 3;
+    return { series: G.map(([n, v, b, col], i) => ({ type: 'gauge', center: [((i + 0.5) / G.length * 100) + '%', '55%'], radius: i === last ? (small ? '72%' : '92%') : (small ? '62%' : '80%'), startAngle: 200, endAngle: -20, min: 0, max: 100,
+      progress: { show: true, width: i === last ? 16 : 12, roundCap: true, itemStyle: { color: col } }, axisLine: { roundCap: true, lineStyle: { width: i === last ? 16 : 12, color: [[1, c.line]] } },
+      axisTick: { show: false }, splitLine: { show: false }, axisLabel: { show: false }, pointer: { show: false }, anchor: { show: false },
+      title: { show: true, offsetCenter: [0, '62%'], color: c.fg, fontSize: 13, fontWeight: 700, lineHeight: 20, rich: { b: { fontSize: 12, color: c.muted, fontWeight: 400 } } },
+      detail: { valueAnimation: true, offsetCenter: [0, '0%'], formatter: (val) => '{v|' + Number(val).toFixed(2) + '%}',
+        rich: { v: { fontSize: i === last ? (small ? 20 : 24) : (small ? 16 : 19), fontWeight: 800, color: c.fg, lineHeight: 34 }, n: { fontSize: 13, fontWeight: 700, color: c.fg, lineHeight: 20 }, b: { fontSize: 12, color: c.muted, lineHeight: 18 } } },
+      data: [{ value: v, name: n + '\n{b|核定 ' + fmt(w2(b)) + ' 萬}' }] })) }; },
+  'c-donut': (c) => { const groups = [['已達成', ['達標'], c.ok], ['接近達成', ['推進中'], c.warn], ['持續推動', ['落後', '未填'], c.bad]];   // 只畫 115 年有目標的指標
+    const st = groups.map(([n, ks, col]) => ({ name: n, value: has.filter((r) => ks.includes(r.燈號)).length, itemStyle: { color: col } })).filter((d) => d.value);
+    const later = score.length - has.length, dd = document.getElementById('donut-desc');
+    if (dd) dd.textContent = `${Y}年度${has.length}項量化指標推動狀態` + (later ? `（另 ${later} 項${Y < 117 ? ' ' + (Y + 1) + ' 年起計' : '本年度不列計'}）` : '');
+    return { ...base(c), tooltip: { ...base(c).tooltip, confine: true, formatter: (p) => { const ks = groups.find((g) => g[0] === p.name)[1];
+        const rows = has.filter((r) => ks.includes(r.燈號)).map((r) => r.編號 + ' ' + r.指標.replace('（含夥伴學校）', ''));
+        const half = Math.ceil(rows.length / 2), cols = rows.length > 10 ? [rows.slice(0, half), rows.slice(half)] : [rows];
+        return '<b>' + p.name + '：' + p.value + ' 項</b><div style="display:flex;gap:16px;margin-top:4px;font-size:12px;line-height:1.6">' + cols.map((c) => '<div>' + c.join('<br>') + '</div>').join('') + '</div>'; } }, legend: { bottom: 0, textStyle: { color: c.muted, fontSize: 11 }, itemWidth: 10, itemHeight: 10 },
+      graphic: [{ type: 'text', left: 'center', top: '35%', style: { text: `${S.pct}%`, fill: c.fg, font: '800 30px sans-serif', textAlign: 'center' } }, { type: 'text', left: 'center', top: '48%', style: { text: `${S.hit}／${S.n} 項已達成`, fill: c.muted, font: '13px sans-serif', textAlign: 'center' } }],
+      series: [{ type: 'pie', radius: ['42%', '68%'], center: ['50%', '44%'], data: st, label: { color: c.fg, formatter: '{c} 項' }, itemStyle: { borderColor: c.panel, borderWidth: 3, borderRadius: 6 } }] }; },
+  'c-kpibar': (c) => { const rows = has.slice().sort((a, b) => (a.達成率 ?? -1) - (b.達成率 ?? -1));
+    return { ...base(c), grid: { left: 8, right: 70, top: 30, bottom: 24, containLabel: true },
+      tooltip: { ...base(c).tooltip, trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: (p) => { const r = rows[p[0].dataIndex]; return `<b>${r.編號} ${r.指標}</b><br>${Y} 目標 ${fmt(TG(r))} ${r.單位}・實際 ${fmt(AC(r))}<br>達成率 ${r.達成率 == null ? '彙整中' : r.達成率 + '%'}・${L[r.燈號]}${r.資料狀態 === '示意' ? '・示意' : ''}`; } },
+      xAxis: ax(c, { type: 'value', max: 200, axisLabel: { color: c.muted, formatter: '{value}%' } }),
+      yAxis: ax(c, { type: 'category', data: rows.map((r) => (r.資料狀態 === '示意' ? '◇ ' : '') + r.指標.replace('（含夥伴學校）', '').slice(0, 16)), axisLabel: { color: c.fg, fontSize: 11 } }),
+      series: [{ type: 'bar', barWidth: '62%', data: rows.map((r) => ({ value: Math.min(r.達成率 ?? 0, 200), itemStyle: { color: lightColor(c, r.燈號), opacity: r.資料狀態 === '示意' ? .55 : 1, borderRadius: [0, 4, 4, 0] } })),
+        label: { show: true, position: 'right', color: c.fg, fontSize: 11, fontFamily: 'JetBrains Mono', formatter: (p) => { const r = rows[p.dataIndex]; return r.達成率 == null ? '彙整中' : r.達成率 + '%'; } },
+        markLine: { symbol: 'none', silent: true, label: { color: c.muted, formatter: '年度目標' }, data: [{ xAxis: 100, lineStyle: { color: c.ok, type: 'dashed' } }] } }] }; },
+  'c-facetstack': (c) => { const groups = [['已達成', ['達標'], c.ok], ['接近達成', ['推進中'], c.warn], ['持續推動', ['落後', '未填'], c.bad], [L.不適用, ['不適用'], c.na]];
+    return { ...base(c), tooltip: { ...base(c).tooltip, trigger: 'axis', axisPointer: { type: 'shadow' } }, legend: { top: 0, textStyle: { color: c.muted }, itemWidth: 10, itemHeight: 10 }, grid: { left: 8, right: 16, top: 36, bottom: 8, containLabel: true },
+      xAxis: ax(c, { type: 'value', minInterval: 1 }), yAxis: ax(c, { type: 'category', data: FACETS, axisLabel: { color: c.fg, fontSize: 12 } }),
+      series: groups.map(([n, ks, col]) => ({ name: n, type: 'bar', stack: 's', barWidth: '55%', itemStyle: { color: col }, label: { show: true, color: '#fff', fontSize: 11, formatter: (p) => p.value || '' },
+        data: FACETS.map((f) => score.filter((r) => r.構面 === f && ks.includes(r.燈號)).length) })) }; },
+  'c-growth': (c) => { const pick = ['K03','K08','K14','K24','K38','K35'].map((id) => score.find((r) => r.編號 === id));
+    return { ...base(c), tooltip: { ...base(c).tooltip, trigger: 'axis' }, legend: { top: 0, textStyle: { color: c.muted, fontSize: 11 }, itemWidth: 10, itemHeight: 10, type: 'scroll' }, grid: { left: 8, right: 16, top: 40, bottom: 8, containLabel: true },
+      xAxis: ax(c, { type: 'category', data: ['115 年', '116 年', '117 年'] }), yAxis: ax(c, { type: 'value', name: '以 115 為 100', nameTextStyle: { color: c.muted } }),
+      series: pick.map((r, i) => ({ name: r.指標.slice(0, 10), type: 'line', smooth: false, symbolSize: 7, lineStyle: { width: 2 }, itemStyle: { color: [c.c1, c.c2, c.c3, c.c4, c.ok, c.warn][i] },
+        data: [100, Math.round(r.目標116 / r.目標115 * 100), Math.round(r.目標117 / r.目標115 * 100)] })) }; },
+  'g-cover': (c) => gauge(c, T('學生智慧設備操作覆蓋率').數值, 100, '%', c.sample, '目標 100%'),
+  'g-review': (c) => gauge(c, T('AI 輸出覆核正確率').數值, 100, '%', c.sample, '門檻 85%'),
+  'g-ai': (c) => gauge(c, T('AI 素養課程修課人數').數值, 450, '', c.sample, '目標 450 人'),
+  'g-hub': (c) => gauge(c, T('CARE Learning Hub 使用人次').數值, 2000, '', c.sample, '目標 2,000 人次'),
+  'c-osce': (c) => { const yrs = [...new Set(D.talent.filter((r) => r.指標.startsWith('OSCE')).map((r) => r.學年))];
+    const g = (n) => yrs.map((y) => (D.talent.find((r) => r.指標 === n && r.學年 === y) || {}).數值);
+    return { ...base(c), tooltip: { ...base(c).tooltip, trigger: 'axis' }, legend: { top: 0, textStyle: { color: c.muted }, itemWidth: 10, itemHeight: 10 }, grid: { left: 8, right: 8, top: 40, bottom: 8, containLabel: true },
+      xAxis: ax(c, { type: 'category', data: yrs.map((y) => y + ''), axisLabel: { color: c.muted, formatter: '{value} 學年' } }),
+      yAxis: [ax(c, { type: 'value', min: 50, max: 100, axisLabel: { color: c.muted, formatter: '{value}%' } }), ax(c, { type: 'value', name: '應考人數', nameTextStyle: { color: c.muted }, splitLine: { show: false } })],
+      series: [{ name: '應考人數', type: 'bar', yAxisIndex: 1, data: g('OSCE 學生數'), barWidth: '45%', itemStyle: { color: c.c3, opacity: .35, borderRadius: [4, 4, 0, 0] } },
+        { name: '首次通過率', type: 'line', data: g('OSCE 通過率（首次）'), symbolSize: 8, lineStyle: { width: 3, color: c.c2 }, itemStyle: { color: c.c2 },
+          markLine: { symbol: 'none', silent: true, data: [{ yAxis: 85, lineStyle: { color: c.bad, type: 'dashed' }, label: { color: c.bad, formatter: '門檻 85%' } }] } },
+        { name: '最終通過率', type: 'line', data: g('OSCE 通過率（最終）'), symbolSize: 8, lineStyle: { width: 3, color: c.c1 }, itemStyle: { color: c.c1 } }] }; },
+  'c-scene': (c) => { const s = D.talent.filter((r) => r.指標 === '情境教學使用人次'), v = D.talent.filter((r) => r.指標 === 'VR 教學使用人次');
+    return { ...base(c), tooltip: { ...base(c).tooltip, trigger: 'axis', axisPointer: { type: 'shadow' } }, legend: { top: 0, textStyle: { color: c.muted }, itemWidth: 10, itemHeight: 10 }, grid: { left: 8, right: 8, top: 40, bottom: 8, containLabel: true },
+      xAxis: ax(c, { type: 'category', data: s.map((r) => r.學年 + ' 學年') }), yAxis: ax(c, { type: 'value' }),
+      series: [{ name: '情境教學', type: 'bar', data: s.map((r) => r.數值), itemStyle: { color: c.c1, borderRadius: [5, 5, 0, 0] }, label: { show: true, position: 'top', color: c.muted, fontSize: 10 } },
+        { name: 'VR 教學', type: 'bar', data: v.map((r) => r.數值), itemStyle: { color: c.c4, borderRadius: [5, 5, 0, 0] }, label: { show: true, position: 'top', color: c.muted, fontSize: 10 } }] }; },
+  'c-heat': (c) => { const fs = [...new Set(D.equipment.map((r) => r.場域))], cats = [...new Set(D.equipment.map((r) => r.類別))];
+    const data = []; fs.forEach((f, x) => cats.forEach((k, y) => { const n = D.equipment.filter((r) => r.場域 === f && r.類別 === k).reduce((a, r) => a + r.數量, 0); data.push([x, y, n || '-']); }));
+    return { ...base(c), tooltip: { ...base(c).tooltip, formatter: (p) => `${fs[p.value[0]]}<br>${cats[p.value[1]]}：${p.value[2] === '-' ? 0 : p.value[2]} 件` }, grid: { left: 8, right: 8, top: 8, bottom: 70, containLabel: true },
+      xAxis: ax(c, { type: 'category', data: fs.map((f) => f.split(' ')[0].replace('跨場域（NB104＋5F）', '跨場域').replace('資訊基礎建設', '資訊基礎')), axisLabel: { color: c.muted, fontSize: 11, interval: 0 }, splitArea: { show: false } }),
+      yAxis: ax(c, { type: 'category', data: cats, axisLabel: { color: c.fg, fontSize: 11 } }),
+      visualMap: { min: 0, max: 20, calculable: false, orient: 'horizontal', left: 'center', bottom: 6, itemHeight: 120, textStyle: { color: c.muted }, inRange: { color: [c.panel2, c.c1] } },
+      series: [{ type: 'heatmap', data, label: { show: true, color: c.fg, fontSize: 12, fontFamily: 'JetBrains Mono' }, itemStyle: { borderColor: c.panel, borderWidth: 3, borderRadius: 6 } }] }; },
+  'c-sun': (c) => { const cats = [...new Set(D.equipment.map((r) => r.類別))], col = [c.c1, c.c2, c.c3, c.c4];
+    return { ...base(c), tooltip: { ...base(c).tooltip, formatter: (p) => `${p.name}<br>${fmt(Math.round(p.value / 10000))} 萬元` },
+      series: [{ type: 'sunburst', radius: ['18%', '92%'], sort: 'desc', nodeClick: 'rootToNode', itemStyle: { borderColor: c.panel, borderWidth: 2 },
+        levels: [{}, { r0: '18%', r: '48%', label: { color: '#fff', fontSize: 12, fontWeight: 700 } }, { r0: '48%', r: '92%', label: { color: c.fg, fontSize: 10, minAngle: 8, overflow: 'truncate', width: 90 } }],
+        data: cats.map((k, i) => ({ name: k, itemStyle: { color: col[i] }, children: D.equipment.filter((r) => r.類別 === k && r.預估經費元).map((r) => ({ name: r.設備名稱, value: r.預估經費元 })) })) }] }; },
+  'c-matrix': (c) => { const eq = D.equipment.filter((r) => r.場域 !== '資訊基礎建設');
+    const norm = (s) => s.trim().replace(/^生成式 AI$/, '生成式 AI：原理與護理應用').replace('暨實驗', '');
+    const courses = [...new Set(eq.flatMap((r) => r.對應課程.split('、').map(norm)))].sort((a, b) => eq.filter((r) => r.對應課程.split('、').map(norm).includes(b)).length - eq.filter((r) => r.對應課程.split('、').map(norm).includes(a)).length);
+    const data = []; eq.forEach((r, y) => r.對應課程.split('、').map(norm).forEach((k) => data.push([courses.indexOf(k), y, 1])));
+    const nC = eq.map((r) => r.對應課程.split('、').length);
+    return { ...base(c), tooltip: { ...base(c).tooltip, formatter: (p) => `${eq[p.value[1]].設備名稱}<br>→ ${courses[p.value[0]]}` }, grid: { left: 8, right: 40, top: 110, bottom: 8, containLabel: true },
+      xAxis: ax(c, { type: 'category', position: 'top', data: courses, axisLabel: { color: c.fg, fontSize: 11, rotate: 40, interval: 0, width: 150, overflow: 'truncate' }, splitLine: { show: true, lineStyle: { color: c.line, opacity: .4 } } }),
+      yAxis: ax(c, { type: 'category', inverse: true, data: eq.map((r, i) => `${r.設備名稱}（${nC[i]}）`), axisLabel: { color: c.fg, fontSize: 11, width: 190, overflow: 'truncate' }, splitLine: { show: true, lineStyle: { color: c.line, opacity: .4 } } }),
+      series: [{ type: 'scatter', data, symbolSize: 13, itemStyle: { color: (p) => [c.c1, c.c2, c.c3, c.c4][['臨床照護與監測','復能訓練與輔具','AI 與數位教學','感測管理與環控'].indexOf(eq[p.value[1]].類別)], shadowBlur: 8, shadowColor: c.c1 } }] }; },
+  'c-usage': (c) => ({ ...base(c), tooltip: { ...base(c).tooltip, trigger: 'axis' }, legend: { top: 0, textStyle: { color: c.muted }, itemWidth: 10, itemHeight: 10 }, grid: { left: 8, right: 8, top: 40, bottom: 8, containLabel: true },
+    xAxis: ax(c, { type: 'category', data: USE.map((r) => +r.m.slice(5) + ' 月') }), yAxis: [ax(c, { type: 'value', name: '人次', nameTextStyle: { color: c.muted } }), ax(c, { type: 'value', name: '時數', nameTextStyle: { color: c.muted }, splitLine: { show: false } })],
+    series: [['計畫課程', 'a', c.c1], ['校內非計畫課程', 'b', c.c2], ['校外單位', 'c', c.c3]].map(([n, k, col]) => ({ name: n, type: 'bar', stack: 'u', barWidth: '45%', data: USE.map((r) => r[k]), itemStyle: { color: col } }))
+      .concat([{ name: '總使用時數', type: 'line', yAxisIndex: 1, data: USE.map((r) => r.h), symbolSize: 8, lineStyle: { width: 3, color: c.c4 }, itemStyle: { color: c.c4 } }]) }),
+  'c-usepie': (c) => ({ ...base(c), tooltip: { ...base(c).tooltip, formatter: '{b}：{c} 人次（{d}%）' }, legend: { bottom: 0, textStyle: { color: c.muted, fontSize: 11 }, itemWidth: 10, itemHeight: 10 },
+    series: [{ type: 'pie', radius: ['42%', '70%'], center: ['50%', '45%'], roseType: false, itemStyle: { borderColor: c.panel, borderWidth: 3, borderRadius: 6 }, label: { color: c.fg, formatter: '{d}%' },
+      data: [['計畫課程', 'a', c.c1], ['校內非計畫課程', 'b', c.c2], ['校外單位', 'c', c.c3]].map(([n, k, col]) => ({ name: n, value: USE.reduce((s, r) => s + r[k], 0), itemStyle: { color: col } })) }] }),
+  'c-fieldmonth': (c) => { const fs = [...new Set(D.usage.map((r) => r.場域))]; const data = []; let mx = 0;
+    fs.forEach((f, y) => months.forEach((m, x) => { const v = D.usage.filter((r) => r.場域 === f && r.月份 === m).reduce((a, r) => a + r.使用人次, 0); mx = Math.max(mx, v); data.push([x, y, v]); }));
+    return { ...base(c), tooltip: { ...base(c).tooltip, formatter: (p) => `${fs[p.value[1]]}<br>${months[p.value[0]]}：${p.value[2]} 人次` }, grid: { left: 8, right: 8, top: 8, bottom: 56, containLabel: true },
+      xAxis: ax(c, { type: 'category', data: months.map((m) => +m.slice(5) + ' 月') }), yAxis: ax(c, { type: 'category', data: fs.map((f) => f.split(' ')[0] + ' ' + (f.split(' ')[1] || '').slice(0, 6)), axisLabel: { color: c.fg, fontSize: 11 } }),
+      visualMap: { min: 0, max: mx, orient: 'horizontal', left: 'center', bottom: 0, itemHeight: 120, textStyle: { color: c.muted }, inRange: { color: [c.panel2, c.c2] } },
+      series: [{ type: 'heatmap', data, label: { show: true, color: c.fg, fontSize: 11 }, itemStyle: { borderColor: c.panel, borderWidth: 3, borderRadius: 5 } }] }; },
+  'c-periods': (c) => { const eq = D.equipment.filter((r) => r.本學期使用節數 != null).sort((a, b) => a.本學期使用節數 - b.本學期使用節數);
+    return { ...base(c), tooltip: { ...base(c).tooltip, trigger: 'axis', axisPointer: { type: 'shadow' } }, grid: { left: 8, right: 30, top: 8, bottom: 8, containLabel: true },
+      xAxis: ax(c, { type: 'value' }), yAxis: ax(c, { type: 'category', data: eq.map((r) => r.設備名稱), axisLabel: { color: c.fg, fontSize: 10, width: 150, overflow: 'truncate' } }),
+      series: [{ type: 'bar', barWidth: '60%', data: eq.map((r) => ({ value: r.本學期使用節數, itemStyle: { color: { 綠燈: c.ok, 黃燈: c.warn, 紅燈: c.bad, 待交貨: c.na }[eqLight(r)], borderRadius: [0, 4, 4, 0] } })),
+        label: { show: true, position: 'right', color: c.muted, fontSize: 10 }, markLine: { symbol: 'none', silent: true, data: [{ xAxis: 6, lineStyle: { color: c.bad, type: 'dashed' }, label: { color: c.bad, formatter: '6 節' } }] } }] }; },
+  'c-inpie': (c) => { const pub = D.industry.filter((r) => ['產學合作（直接相關）', '企業委託服務'].includes(r.列計歸屬)); const isGov = (r) => /國民健康署|勞動部/.test(r.合作單位);
+    return { ...base(c), tooltip: { ...base(c).tooltip, formatter: '{b}：{c} 萬元（{d}%）' }, legend: { bottom: 0, textStyle: { color: c.muted, fontSize: 11 }, itemWidth: 10, itemHeight: 10 },
+      series: [{ type: 'pie', radius: ['40%', '68%'], center: ['50%', '44%'], itemStyle: { borderColor: c.panel, borderWidth: 3, borderRadius: 6 }, label: { color: c.fg, formatter: '{b}\n{c} 萬' },
+        data: [{ name: '政府部門', value: Math.round(pub.filter(isGov).reduce((a, r) => a + r.金額元, 0) / 10000), itemStyle: { color: c.c1 } },
+          { name: '照護機構與協會', value: Math.round(pub.filter((r) => !isGov(r)).reduce((a, r) => a + r.金額元, 0) / 10000), itemStyle: { color: c.c2 } }] }] }; },
+  'c-inbar': (c) => { const rows = D.industry.filter((r) => ['產學合作（直接相關）', '企業委託服務'].includes(r.列計歸屬)).sort((a, b) => a.金額元 - b.金額元); const col = { '產學合作（直接相關）': c.ok, '企業委託服務': c.c3 };
+    return { ...base(c), tooltip: { ...base(c).tooltip, trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: (p) => { const r = rows[p[0].dataIndex]; return `<b>${r.計畫名稱}</b><br>${r.合作單位}・${r.起始日}<br>${fmt(r.金額元)} 元・${r.列計歸屬 === '企業委託服務' ? '企業委託服務' : '產學合作'}`; } },
+      grid: { left: 8, right: 60, top: 8, bottom: 8, containLabel: true }, xAxis: ax(c, { type: 'value', axisLabel: { color: c.muted, formatter: (v) => v / 10000 + ' 萬' } }),
+      yAxis: ax(c, { type: 'category', data: rows.map((r) => r.合作單位 + '｜' + r.計畫名稱), axisLabel: { color: c.fg, fontSize: 11, width: 260, overflow: 'truncate' } }),
+      series: [{ type: 'bar', barWidth: '60%', data: rows.map((r) => ({ value: r.金額元, itemStyle: { color: col[r.列計歸屬], borderRadius: [0, 4, 4, 0] } })), label: { show: true, position: 'right', color: c.muted, formatter: (p) => Math.round(p.value / 10000) + ' 萬' } }] }; },
+  'c-diff': (c) => { const rows = ['K36','K37','K38','K39','K40','K41'].map((id) => score.find((r) => r.編號 === id));
+    return { ...base(c), tooltip: { ...base(c).tooltip, trigger: 'axis', axisPointer: { type: 'shadow' } }, legend: { top: 0, textStyle: { color: c.muted }, itemWidth: 10, itemHeight: 10 }, grid: { left: 8, right: 8, top: 40, bottom: 8, containLabel: true },
+      xAxis: ax(c, { type: 'category', data: rows.map((r) => r.指標.replace('媒體新聞稿／新聞', '新聞稿').replace('專題報導／採訪', '專題報導')), axisLabel: { color: c.fg, fontSize: 11, interval: 0, width: 70, overflow: 'break' } }),
+      yAxis: ax(c, { type: 'log', logBase: 10, min: 1 }),
+      series: [{ name: `${Y} 目標`, type: 'bar', data: rows.map((r) => TG(r)), itemStyle: { color: c.na, borderRadius: [4, 4, 0, 0] } },
+        { name: `${Y} 實際`, type: 'bar', data: rows.map((r) => ({ value: AC(r) || 1, itemStyle: { color: r.資料狀態 === '示意' ? c.sample : c.c2, borderRadius: [4, 4, 0, 0] } })), label: { show: true, position: 'top', color: c.fg, fontSize: 10, formatter: (p) => AC(rows[p.dataIndex]) == null ? '未填' : fmt(AC(rows[p.dataIndex])) } }] }; },
+  'c-intl': (c) => { const rows = ['K28','K30','K31','K29'].map((id) => score.find((r) => r.編號 === id));
+    return { ...base(c), tooltip: { ...base(c).tooltip, trigger: 'axis', axisPointer: { type: 'shadow' } }, legend: { top: 0, textStyle: { color: c.muted }, itemWidth: 10, itemHeight: 10 }, grid: { left: 8, right: 8, top: 40, bottom: 8, containLabel: true },
+      xAxis: ax(c, { type: 'category', data: rows.map((r) => r.指標.replace('國際合作：', '').replace('國際', '')), axisLabel: { color: c.fg, interval: 0 } }), yAxis: ax(c, { type: 'value' }),
+      series: [[`${Y} 實際`, (r) => AC(r), c.c2], ['115 目標', (r) => r.目標115, c.na], ['116 目標', (r) => r.目標116, c.c3], ['117 目標', (r) => r.目標117, c.c1]].map(([n, f, col]) => ({ name: n, type: 'bar', data: rows.map(f), itemStyle: { color: col, borderRadius: [4, 4, 0, 0] }, label: { show: n === `${Y} 實際`, position: 'top', color: c.fg, fontSize: 10 } })) }; },
+  'g-y1': (c) => gauge(c, FIN.y1.r, 100, '%', c.ok, `核定 ${fmt(w2(FIN.y1.capB + FIN.y1.opB))} 萬`),
+  'g-y2': (c) => gauge(c, FIN.y2.r, 100, '%', c.c2, `核定 ${fmt(w2(FIN.y2.capB + FIN.y2.opB))} 萬`),
+  'c-bid': (c) => ({ ...base(c), tooltip: { ...base(c).tooltip, formatter: (p) => `${p.name}：${p.percent}%` }, legend: { bottom: 0, textStyle: { color: c.muted, fontSize: 11 }, itemWidth: 10, itemHeight: 10 },
+    series: [{ type: 'pie', radius: ['52%', '74%'], center: ['50%', '44%'], startAngle: 90, itemStyle: { borderColor: c.panel, borderWidth: 3, borderRadius: 6 }, label: { show: false },
+      data: [{ name: `已決標（${FIN.items} 項）`, value: FIN.cap.r, itemStyle: { color: c.c1 } }, { name: '尚未決標', value: Math.round((100 - FIN.cap.r) * 100) / 100, itemStyle: { color: c.warn } }] },
+      { type: 'pie', radius: ['0%', '0%'], label: { show: true, position: 'center', formatter: FIN.cap.r + '%', color: c.fg, fontSize: 26, fontWeight: 700, fontFamily: 'JetBrains Mono' }, data: [{ value: 1 }], silent: true, tooltip: { show: false } }] }),
+  'c-budget': (c) => { const cats = ['第一年 資本門', '第一年 經常門', '第二年 資本門'], B = [FIN.y1.capB, FIN.y1.opB, FIN.y2.capB], R = [FIN.y1.capR, FIN.y1.opR, FIN.y2.capR];
+    return { ...base(c), tooltip: { ...base(c).tooltip, trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: (p) => `${p[0].name}<br>執行率 ${p[0].value}%` },
+      grid: { left: 8, right: 8, top: 24, bottom: 8, containLabel: true },
+      xAxis: ax(c, { type: 'category', data: cats, axisLabel: { color: c.fg, interval: 0 } }), yAxis: ax(c, { type: 'value', max: 100, axisLabel: { color: c.muted, formatter: '{value}%' } }),
+      series: [{ name: '執行率', type: 'bar', data: R, barWidth: '40%', itemStyle: { color: c.c1, borderRadius: [5, 5, 0, 0] }, label: { show: true, position: 'top', color: c.fg, fontWeight: 700, formatter: '{c}%' } }] }; },
+  'c-source': (c) => ({ ...base(c), tooltip: { ...base(c).tooltip, formatter: '{b}：{c} 萬元（{d}%）' }, legend: { bottom: 0, textStyle: { color: c.muted, fontSize: 11 }, itemWidth: 10, itemHeight: 10 },
+    series: [{ type: 'pie', roseType: 'radius', radius: ['22%', '72%'], center: ['50%', '44%'], itemStyle: { borderColor: c.panel, borderWidth: 3, borderRadius: 6 }, label: { color: c.fg, formatter: '{b}\n{c} 萬' },
+      data: [{ name: '政府專案', value: w2(gov), itemStyle: { color: c.c1 } }, { name: '企業／機構', value: w2(biz), itemStyle: { color: c.c3 } }] }] }),
+  'c-bubble': (c) => { const eq = D.equipment.filter((r) => r.預估經費元 && r.本學期使用節數 != null && r.驗收狀態 !== '待交貨');
+    const col = { '臨床照護與監測': c.c1, '復能訓練與輔具': c.c2, 'AI 與數位教學': c.c3, '感測管理與環控': c.c4 };
+    const cats = Object.keys(col);
+    return { ...base(c), legend: { top: 0, textStyle: { color: c.muted }, itemWidth: 10, itemHeight: 10 }, grid: { left: 8, right: 24, top: 40, bottom: 8, containLabel: true },
+      tooltip: { ...base(c).tooltip, formatter: (p) => { const r = p.data.r; return `<b>${r.設備名稱}</b><br>預估經費 ${fmt(r.預估經費元)} 元<br>本學期 ${r.本學期使用節數} 節（示意）<br>對應 ${r.對應課程.split('、').length} 門課<br>${r.場域}`; } },
+      xAxis: ax(c, { type: 'log', logBase: 10, name: '預估經費（萬元，對數）', nameLocation: 'middle', nameGap: 28, nameTextStyle: { color: c.muted }, axisLabel: { color: c.muted, formatter: (v) => v / 10000 + ' 萬' } }),
+      yAxis: ax(c, { type: 'value', name: '本學期使用節數', nameTextStyle: { color: c.muted } }),
+      series: cats.map((k) => ({ name: k, type: 'scatter', data: eq.filter((r) => r.類別 === k).map((r) => ({ value: [r.預估經費元, r.本學期使用節數], r, symbolSize: 14 + r.對應課程.split('、').length * 9 })),
+        itemStyle: { color: col[k], opacity: .78, borderColor: c.panel, borderWidth: 1, shadowBlur: 10, shadowColor: col[k] },
+        label: { show: true, position: 'top', color: c.fg, fontSize: 10, formatter: (p) => p.data.r.預估經費元 >= 1000000 ? p.data.r.設備名稱.slice(0, 8) : '' } }))
+        .concat([{ type: 'scatter', data: [], markLine: { symbol: 'none', silent: true, data: [{ yAxis: 6, lineStyle: { color: c.muted, type: 'dashed' }, label: { color: c.muted, formatter: '每學期 6 節' } }] } }]) }; },
+};
+const PANEL_CHARTS = { overview: ['c-radar', 'c-donut'], kpi: ['c-kpibar'], talent: ['c-osce', 'c-scene'],
+  equip: [], industry: [], fund: ['c-fundgauge'] };
+const draw = (id) => { const box = document.getElementById(id); if (!box || !window.echarts || !box.clientWidth) return;
+  if (charts[id]) charts[id].dispose(); charts[id] = echarts.init(box, null, { renderer: 'canvas' });
+  try { charts[id].setOption(BUILD[id](C())); } catch (e) { box.textContent = '圖表載入失敗：' + e.message; } };
+const drawPanel = (p) => requestAnimationFrame(() => (PANEL_CHARTS[p] || []).forEach(draw));
+
+// ── 分頁、風格 ──
+let current = 'overview';
+// 2026-12-14：數字從 0 跑到目標值（保留千分位、小數、%）
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const countUp = (root) => { if (RM) return; root.querySelectorAll('.val').forEach((v) => { const t = v.firstChild; if (!t || t.nodeType !== 3) return;
+  const raw = v.dataset.raw || t.nodeValue; const m = raw.match(/^([^\d]*)([\d,]*\.?\d+)(.*)$/); if (!m) return; v.dataset.raw = raw;
+  const target = parseFloat(m[2].replace(/,/g, '')), dec = (m[2].split('.')[1] || '').length, comma = m[2].includes(',') || target >= 1000, t0 = performance.now(), D = 1300;
+  const f = (x) => { const s = x.toFixed(dec); return comma ? Number(s).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) : s; };
+  const step = (now) => { const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3); t.nodeValue = m[1] + f(target * e) + m[3]; if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step); }); };
+// 嵌入頁（第 4–6 頁）：叫框架裡的頁面重播動畫（GAS 內容在框架的下一層，兩層都送）
+const kick = (f) => { const send = (w, d) => { try { w.postMessage({ animGo: 1 }, '*'); if (d < 3) for (let i = 0; i < w.frames.length; i++) send(w.frames[i], d + 1); } catch (e) {} }; if (f.contentWindow) send(f.contentWindow, 0); };
+const kicked = new WeakSet();
+addEventListener('message', (e) => { if (!e.data || !Object.keys(e.data).some((k) => /FrameH$/.test(k))) return;
+  setTimeout(() => document.querySelectorAll('iframe').forEach((f) => { if (!kicked.has(f) && f.offsetParent && f.offsetHeight > 50) { kicked.add(f); kick(f); } }), 80); });
+const animPanel = (p) => { const sec = document.querySelector(`[data-panel="${p}"]`); if (!sec) return; sec.querySelectorAll('iframe').forEach((f) => { if (kicked.has(f)) kick(f); }); sec.classList.remove('anim-in'); void sec.offsetWidth; sec.classList.add('anim-in'); countUp(sec); };
+const show = (p) => { current = p; document.querySelectorAll('[data-panel]').forEach((s) => { s.hidden = s.dataset.panel !== p; });
+  document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === p ? 'true' : 'false'));
+  if (location.hash !== '#' + p) history.replaceState(null, '', '#' + p); drawPanel(p); animPanel(p); };
+document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { show(b.dataset.tab); window.scrollTo({ top: 0 }); }));
+const start = () => { const h = location.hash.slice(1); show(PANEL_CHARTS[h] ? h : 'overview'); };
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (PANEL_CHARTS[h] && h !== current) show(h); });
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => Object.values(charts).forEach((ch) => ch.resize()), 150); });
+if (window.echarts) start(); else window.addEventListener('load', start);
+</script>
